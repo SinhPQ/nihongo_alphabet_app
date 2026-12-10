@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nihongo Master - Học Bảng Chữ Cái Tiếng Nhật Chuẩn Giáo Trình</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans JP (chuẩn nét chữ giáo trình) & Be Vietnam Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        jp: ['"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        washi: '#FAF8F5',
+                        washiCard: '#FFFFFF',
+                        indigoJP: '#1E293B',
+                        indigoDeep: '#0F172A',
+                        torii: '#DC2626',
+                        toriiLight: '#FEE2E2',
+                        matcha: '#15803D',
+                        goldJP: '#D97706'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            background-image: radial-gradient(#E5E0D8 0.75px, transparent 0.75px);
+            background-size: 20px 20px;
+            color: #1E293B;
+        }
+        .jp-font {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        /* Khung tập viết chuẩn 4 ô vuông tiếng Nhật */
+        .genkou-grid {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(to right, transparent 49.5%, #FCA5A5 49.5%, #FCA5A5 50.5%, transparent 50.5%),
+                linear-gradient(to bottom, transparent 49.5%, #FCA5A5 49.5%, #FCA5A5 50.5%, transparent 50.5%);
+            background-size: 100% 100%;
+            border: 3px solid #1E293B;
+            box-shadow: inset 0 0 12px rgba(0,0,0,0.04);
+        }
+        .genkou-dashed::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%; bottom: 0;
+            border-left: 2px dashed #FCA5A5;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .genkou-dashed::after {
+            content: '';
+            position: absolute;
+            left: 0; top: 50%; right: 0;
+            border-top: 2px dashed #FCA5A5;
+            pointer-events: none;
+            z-index: 5;
+        }
+        /* Hiệu ứng sóng âm khi phát âm */
+        @keyframes pulseWave {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            70% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+        .speaking-active {
+            animation: pulseWave 1s infinite;
+            border-color: #DC2626 !important;
+            background-color: #FEF2F2 !important;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F1EFEA; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-red-100 selection:text-red-800">
+
+    <!-- TOAST NOTIFICATION (Thay thế hoàn toàn alert/confirm) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- CUSTOM CONFIRMATION MODAL -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 transform transition-all">
+            <div class="flex items-center gap-3 text-red-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Xác nhận thao tác</h3>
+            </div>
+            <p id="confirm-message" class="text-slate-600 text-sm mb-6 leading-relaxed"></p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Hủy bỏ</button>
+                <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MÀN HÌNH ĐĂNG NHẬP (LOGIN VIEW) ==================== -->
+    <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+            <!-- Header Nhật Bản -->
+            <div class="bg-slate-900 text-white p-7 text-center relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 text-8xl font-black text-white/5 jp-font select-none">あア</div>
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-red-600 text-white text-2xl font-bold mb-3 shadow-lg shadow-red-600/30 jp-font">
+                    日本語
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight">NIHONGO MASTER</h1>
+                <p class="text-slate-300 text-xs mt-1">Hệ thống Học & Luyện Bảng Chữ Cái Tiếng Nhật Sơ Cấp</p>
+            </div>
+
+            <div class="p-7">
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tên đăng nhập</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="login-username" required placeholder="Nhập tên đăng nhập..." 
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-sm transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mật khẩu</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="login-password" required placeholder="Nhập mật khẩu..." 
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-sm transition">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-lg shadow-red-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Đăng nhập vào lớp học</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <!-- Thông tin tài khoản mẫu để test -->
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info text-red-500"></i> Tài khoản trải nghiệm nhanh (Bấm để điền):
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" onclick="quickFillLogin('admin', 'admin123')" 
+                            class="text-left p-3 rounded-xl bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-200 transition group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-red-600">Giáo viên (Admin)</span>
+                                <i class="fa-solid fa-shield-halved text-xs text-slate-400 group-hover:text-red-500"></i>
+                            </div>
+                            <div class="text-xs text-slate-600 mt-1 font-mono">admin / admin123</div>
+                        </button>
+                        <button type="button" onclick="quickFillLogin('hocvien1', '123456')" 
+                            class="text-left p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 transition group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-emerald-700">Học viên mẫu</span>
+                                <i class="fa-solid fa-graduation-cap text-xs text-slate-400 group-hover:text-emerald-600"></i>
+                            </div>
+                            <div class="text-xs text-slate-600 mt-1 font-mono">hocvien1 / 123456</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GIAO DIỆN CHÍNH SAU KHI ĐĂNG NHẬP ==================== -->
+    <div id="app-view" class="hidden flex-1 flex flex-col">
+        
+        <!-- TOP NAVBAR -->
+        <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6">
+                <div class="flex items-center justify-between h-16">
+                    <!-- Logo & Title -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center font-black text-lg jp-font shadow-sm">
+                            あア
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base sm:text-lg tracking-tight leading-none flex items-center gap-2">
+                                <span>NIHONGO MASTER</span>
+                                <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-red-600/20 text-red-300 border border-red-500/30">Sơ cấp N5</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Giáo trình Bảng chữ cái tiếng Nhật chuẩn</p>
+                        </div>
+                    </div>
+
+                    <!-- Điều khiển giọng đọc toàn cục & User Info -->
+                    <div class="flex items-center gap-2 sm:gap-4">
+                        <!-- Tốc độ đọc -->
+                        <div class="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700" title="Tốc độ phát âm tiếng Nhật">
+                            <span class="text-[11px] text-slate-400 px-2 hidden md:inline"><i class="fa-solid fa-volume-high mr-1 text-red-400"></i>Tốc độ:</span>
+                            <button onclick="setSpeechRate(1.0)" id="rate-normal" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-600 text-white transition">1.0x</button>
+                            <button onclick="setSpeechRate(0.65)" id="rate-slow" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Chậm</button>
+                        </div>
+
+                        <!-- User Profile Badge -->
+                        <div class="flex items-center gap-2.5 pl-2 border-l border-slate-700">
+                            <div class="text-right hidden sm:block">
+                                <div id="nav-user-name" class="text-xs font-bold text-white leading-tight">Tên người dùng</div>
+                                <div id="nav-user-role" class="text-[10px] font-semibold text-amber-400">Vai trò</div>
+                            </div>
+                            <button onclick="logout()" title="Đăng xuất" class="p-2.5 rounded-xl bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white transition">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NAVIGATION TABS -->
+                <nav class="flex space-x-1 overflow-x-auto pb-2 pt-1 no-scrollbar">
+                    <button onclick="switchTab('alphabet')" id="tab-alphabet" class="nav-tab active-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition bg-red-600 text-white shadow-sm">
+                        <i class="fa-solid fa-table-cells"></i>
+                        <span>Bảng chữ cái & Phát âm</span>
+                    </button>
+                    <button onclick="switchTab('writing')" id="tab-writing" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-pen-nib"></i>
+                        <span>Luyện viết (Canvas)</span>
+                    </button>
+                    <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>Dò chữ cái & Phản xạ</span>
+                    </button>
+                    <!-- Tab Admin chỉ hiện khi role === 'admin' -->
+                    <button onclick="switchTab('admin')" id="tab-admin" class="nav-tab hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition text-amber-300 hover:bg-slate-800">
+                        <i class="fa-solid fa-users-gear"></i>
+                        <span>Quản lý Tài khoản (Admin)</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- THANH TIẾN ĐỘ HỌC TẬP CÁ NHÂN -->
+        <div class="bg-white border-b border-slate-200/80 py-2.5 px-4 sm:px-6 shadow-2xs">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-4">
+                    <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-award text-amber-500 text-sm"></i> Tiến độ của bạn:
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
+                        Đã thuộc viết: <strong id="stat-written-count">0</strong>/92 chữ
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold border border-blue-200">
+                        Điểm dò bài cao nhất: <strong id="stat-best-score">0</strong>
+                    </span>
+                </div>
+                <div id="voice-status-badge" class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                    <span>Giọng đọc tiếng Nhật (ja-JP) sẵn sàng</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+            <!-- ==================== TAB 1: BẢNG CHỮ CÁI & PHÁT ÂM ==================== -->
+            <section id="section-alphabet" class="space-y-6">
+                
+                <!-- Bộ điều khiển Hệ chữ & Nhóm kiến thức -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- Chọn hệ chữ: Hiragana vs Katakana -->
+                    <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl self-start">
+                        <button onclick="setScriptType('hiragana')" id="btn-script-hiragana" class="px-4 py-2 rounded-lg text-sm font-extrabold transition bg-slate-900 text-white shadow-sm flex items-center gap-2">
+                            <span class="jp-font text-base">あ</span> Hiragana (Chữ mềm)
+                        </button>
+                        <button onclick="setScriptType('katakana')" id="btn-script-katakana" class="px-4 py-2 rounded-lg text-sm font-extrabold transition text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                            <span class="jp-font text-base">ア</span> Katakana (Chữ cứng)
+                        </button>
+                    </div>
+
+                    <!-- 4 Nhóm học chuẩn giáo trình -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setLessonGroup('basic')" id="btn-group-basic" class="group-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-red-600 text-white shadow-sm transition">
+                            1. 46 Nguyên âm cơ bản
+                        </button>
+                        <button onclick="setLessonGroup('dakuten')" id="btn-group-dakuten" class="group-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            2. Biến âm (゛/ ゜)
+                        </button>
+                        <button onclick="setLessonGroup('yoon')" id="btn-group-yoon" class="group-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            3. Âm ghép (Yoon)
+                        </button>
+                        <button onclick="setLessonGroup('special')" id="btn-group-special" class="group-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            4. Quy tắc đặc biệt
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ghi chú giáo trình cho từng phần -->
+                <div id="lesson-note-box" class="bg-amber-50/90 border-l-4 border-amber-500 rounded-r-2xl p-4 text-sm text-slate-800 shadow-2xs">
+                    <!-- Nội dung ghi chú tự động cập nhật bằng JS -->
+                </div>
+
+                <!-- Khu vực hiển thị Lưới chữ cái hoặc Quy tắc đặc biệt -->
+                <div id="alphabet-content-area">
+                    <!-- Render bảng chữ cái bằng JS -->
+                </div>
+
+            </section>
+
+            <!-- ==================== TAB 2: CHẾ ĐỘ LUYỆN VIẾT CHUYÊN SÂU ==================== -->
+            <section id="section-writing" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Cột trái: Danh sách chọn chữ để luyện viết (4 cols) -->
+                    <div class="lg:col-span-4 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col max-h-[680px]">
+                        <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-red-600"></i> Chọn chữ tập viết
+                            </h3>
+                            <div class="flex bg-slate-100 p-1 rounded-lg text-xs font-bold">
+                                <button onclick="setWritingScript('hiragana')" id="w-script-hira" class="px-2.5 py-1 rounded-md bg-slate-900 text-white">Hiragana</button>
+                                <button onclick="setWritingScript('katakana')" id="w-script-kata" class="px-2.5 py-1 rounded-md text-slate-600">Katakana</button>
+                            </div>
+                        </div>
+
+                        <!-- Bộ lọc hàng -->
+                        <div class="mb-3">
+                            <select id="writing-row-filter" onchange="renderWritingCharList()" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 bg-slate-50 outline-none focus:border-red-500">
+                                <option value="all">Tất cả 46 chữ cơ bản</option>
+                                <option value="a">Hàng あ / ア (a, i, u, e, o)</option>
+                                <option value="ka">Hàng か / カ (ka, ki, ku, ke, ko)</option>
+                                <option value="sa">Hàng さ / サ (sa, shi, su, se, so)</option>
+                                <option value="ta">Hàng た / タ (ta, chi, tsu, te, to)</option>
+                                <option value="na">Hàng な / ナ (na, ni, nu, ne, no)</option>
+                                <option value="ha">Hàng は / ハ (ha, hi, fu, he, ho)</option>
+                                <option value="ma">Hàng ま / マ (ma, mi, mu, me, mo)</option>
+                                <option value="ya">Hàng や / ヤ (ya, yu, yo)</option>
+                                <option value="ra">Hàng ら / ラ (ra, ri, ru, re, ro)</option>
+                                <option value="wa">Hàng わ / ワ (wa, wo, n)</option>
+                            </select>
+                        </div>
+
+                        <!-- Lưới các nút chữ cái nhỏ -->
+                        <div id="writing-char-grid" class="grid grid-cols-5 gap-2 overflow-y-auto pr-1 flex-1">
+                            <!-- Render bằng JS -->
+                        </div>
+                    </div>
+
+                    <!-- Cột phải: Bảng vẽ Canvas & Hướng dẫn nét (8 cols) -->
+                    <div class="lg:col-span-8 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                        <!-- Header chữ đang luyện -->
+                        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-100">
+                            <div class="flex items-center gap-4">
+                                <div id="w-current-char-badge" class="w-16 h-16 rounded-2xl bg-red-50 border-2 border-red-200 flex items-center justify-center text-4xl font-bold text-red-600 jp-font">
+                                    あ
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span id="w-current-romaji" class="text-2xl font-black text-slate-900 uppercase">A</span>
+                                        <span id="w-current-type" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Hiragana</span>
+                                        <span id="w-mastered-tag" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                                            <i class="fa-solid fa-check-circle mr-1"></i>Đã thuộc nét
+                                        </span>
+                                    </div>
+                                    <p id="w-current-vocab" class="text-sm text-slate-600 mt-1">Từ vựng mẫu: <strong class="jp-font text-slate-900">あり</strong> (Con kiến)</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button onclick="prevWritingChar()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition" title="Chữ trước">
+                                    <i class="fa-solid fa-chevron-left"></i> Trước
+                                </button>
+                                <button onclick="speakCurrentWritingChar()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-volume-high"></i> Nghe phát âm
+                                </button>
+                                <button onclick="nextWritingChar()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition" title="Chữ tiếp theo">
+                                    Sau <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Khu vực Canvas + Hướng dẫn thứ tự nét -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                            
+                            <!-- Bảng tập viết Canvas (7 cols) -->
+                            <div class="md:col-span-7 flex flex-col items-center">
+                                <div class="relative w-full max-w-[340px] aspect-square genkou-grid genkou-dashed rounded-2xl overflow-hidden shadow-inner">
+                                    <!-- Canvas ẩn dùng để chấm điểm đối chiếu chữ chuẩn -->
+                                    <canvas id="reference-canvas" class="hidden"></canvas>
+                                    <!-- Layer chữ mẫu mờ (Tracing) -->
+                                    <div id="tracing-overlay" class="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0">
+                                        <span id="tracing-char" class="jp-font text-[230px] leading-none text-slate-200/90 font-normal">あ</span>
+                                    </div>
+                                    <!-- Canvas người dùng vẽ trực tiếp -->
+                                    <canvas id="writing-canvas" class="relative z-10 w-full h-full cursor-crosshair touch-none"></canvas>
+                                </div>
+
+                                <!-- Thanh công cụ Canvas -->
+                                <div class="w-full max-w-[340px] mt-4 space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <button onclick="undoStroke()" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-rotate-left"></i> Hoàn tác
+                                        </button>
+                                        <button onclick="clearCanvas()" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-red-100 text-slate-700 hover:text-red-600 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-eraser"></i> Xóa bảng
+                                        </button>
+                                        <button onclick="toggleTracing()" id="btn-toggle-tracing" class="flex-1 py-2 px-3 rounded-xl bg-amber-100 text-amber-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-eye"></i> Mẫu mờ: BẬT
+                                        </button>
+                                    </div>
+
+                                    <!-- Chọn màu & cỡ bút -->
+                                    <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[11px] font-bold text-slate-500">Mực bút:</span>
+                                            <button onclick="setBrushColor('#0F172A')" class="w-5 h-5 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-slate-400"></button>
+                                            <button onclick="setBrushColor('#DC2626')" class="w-5 h-5 rounded-full bg-red-600"></button>
+                                            <button onclick="setBrushColor('#1D4ED8')" class="w-5 h-5 rounded-full bg-blue-700"></button>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[11px] font-bold text-slate-500">Nét:</span>
+                                            <button onclick="setBrushSize(10)" class="px-2 py-0.5 text-[11px] font-bold rounded bg-slate-200 text-slate-700">Mảnh</button>
+                                            <button onclick="setBrushSize(16)" class="px-2 py-0.5 text-[11px] font-bold rounded bg-slate-900 text-white">Vừa</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Nút Chấm điểm nét viết -->
+                                    <button onclick="gradeHandwriting()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-spell-check"></i> Chấm điểm & Kiểm tra nét viết
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Hướng dẫn quy tắc viết & Kết quả chấm điểm (5 cols) -->
+                            <div class="md:col-span-5 space-y-4">
+                                <!-- Kết quả chấm điểm (hiện sau khi bấm chấm) -->
+                                <div id="grading-result-box" class="hidden rounded-2xl p-4 border-2 transition-all">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-xs font-bold uppercase tracking-wider">Kết quả đánh giá</span>
+                                        <span id="grading-score-badge" class="text-xl font-black">85%</span>
+                                    </div>
+                                    <p id="grading-feedback" class="text-xs leading-relaxed font-medium"></p>
+                                </div>
+
+                                <!-- Box Hướng dẫn thứ tự nét chuẩn giáo trình -->
+                                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+                                    <h4 class="font-bold text-slate-900 text-sm mb-3 flex items-center gap-2">
+                                        <i class="fa-solid fa-compass-drafting text-red-600"></i> Quy tắc & Thứ tự nét viết
+                                    </h4>
+                                    
+                                    <div class="flex items-center gap-3 mb-3 bg-white p-3 rounded-xl border border-slate-200/60">
+                                        <div class="w-12 h-12 rounded-xl bg-slate-900 text-white flex flex-col items-center justify-center shrink-0">
+                                            <span id="w-stroke-count" class="text-lg font-black leading-none">3</span>
+                                            <span class="text-[10px] text-slate-300">nét</span>
+                                        </div>
+                                        <div class="text-xs text-slate-600 leading-relaxed" id="w-stroke-guide">
+                                            <!-- Hướng dẫn chi tiết từng nét render bằng JS -->
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-2 text-xs text-slate-600">
+                                        <div class="font-bold text-slate-800">Nguyên tắc vàng khi viết chữ Nhật:</div>
+                                        <ul class="space-y-1.5 list-disc pl-4">
+                                            <li><strong>Trên xuống dưới:</strong> Viết các nét phía trên trước, phía dưới sau.</li>
+                                            <li><strong>Trái qua phải:</strong> Nét bên trái viết trước, nét bên phải viết sau.</li>
+                                            <li><strong>Ngang trước, sổ sau:</strong> Khi hai nét giao nhau, ưu tiên nét ngang trước.</li>
+                                            <li><strong>Giữ cân đối 4 ô:</strong> Căn tâm chữ vào giao điểm đường nét đứt màu đỏ.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: CHẾ ĐỘ DÒ CHỮ CÁI / PHẢN XẠ ==================== -->
+            <section id="section-quiz" class="hidden space-y-6">
+                
+                <!-- Bảng cấu hình Dò bài -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-bolt text-amber-500"></i> Trung tâm Dò chữ cái & Luyện phản xạ
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Kiểm tra khả năng nhận diện mặt chữ, phản xạ nghe âm và ghi nhớ Romaji</p>
+                        </div>
+
+                        <!-- Chọn 3 chế độ dò bài -->
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="setQuizMode('read')" id="qmode-read" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-red-600 text-white shadow-sm transition">
+                                1. Nhìn chữ → Chọn Romaji
+                            </button>
+                            <button onclick="setQuizMode('listen')" id="qmode-listen" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                                2. Nghe âm → Chọn mặt chữ
+                            </button>
+                            <button onclick="setQuizMode('flashgrid')" id="qmode-flashgrid" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                                3. Bảng dò nhanh (Lật thẻ)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bộ lọc phạm vi kiến thức dò bài -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Hệ chữ kiểm tra</label>
+                            <select id="quiz-script-select" onchange="initQuiz()" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 outline-none">
+                                <option value="hiragana">Hiragana (Chữ mềm)</option>
+                                <option value="katakana">Katakana (Chữ cứng)</option>
+                                <option value="mixed">Trộn cả 2 bảng (Hiragana + Katakana)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Phạm vi hàng chữ</label>
+                            <select id="quiz-range-select" onchange="initQuiz()" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 outline-none">
+                                <option value="all_basic">Toàn bộ 46 nguyên âm cơ bản</option>
+                                <option value="a_sa">Hàng あ → さ (15 chữ đầu)</option>
+                                <option value="ta_ha">Hàng た → は (15 chữ giữa)</option>
+                                <option value="ma_wa">Hàng ま → ん (16 chữ cuối)</option>
+                                <option value="dakuten">Biến âm / Âm đục (゛/ ゜)</option>
+                                <option value="yoon">Âm ghép (Yoon)</option>
+                                <option value="mistakes">Ôn tập các chữ hay sai (<span id="mistake-count-option">0</span>)</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="initQuiz()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-shuffle"></i> Tạo lượt dò bài mới
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KHU VỰC 1 & 2: TRẮC NGHIỆM PHẢN XẠ (NHÌN CHỮ / NGHE ÂM) -->
+                <div id="quiz-multiple-choice-area" class="max-w-2xl mx-auto">
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80 text-center">
+                        <!-- Thanh chỉ số Streak & Điểm -->
+                        <div class="flex items-center justify-between text-xs font-bold mb-6 pb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-2 text-amber-600 bg-amber-50 px-3 py-1.5 rounded-full">
+                                <i class="fa-solid fa-fire"></i> Chuỗi đúng liên tiếp: <span id="quiz-streak" class="text-sm font-black">0</span>
+                            </div>
+                            <div class="text-slate-600">
+                                Điểm phiên này: <span id="quiz-score" class="text-slate-900 font-black text-sm">0</span>
+                            </div>
+                        </div>
+
+                        <!-- Đề bài -->
+                        <div id="quiz-prompt-container" class="my-6">
+                            <!-- Render bằng JS -->
+                        </div>
+
+                        <!-- 4 Đáp án lựa chọn -->
+                        <div id="quiz-options-grid" class="grid grid-cols-2 gap-3 sm:gap-4 mt-6">
+                            <!-- Render bằng JS -->
+                        </div>
+
+                        <!-- Phản hồi & Từ vựng mở rộng sau khi chọn -->
+                        <div id="quiz-feedback-banner" class="hidden mt-5 p-3.5 rounded-2xl text-xs font-semibold"></div>
+                    </div>
+                </div>
+
+                <!-- KHU VỰC 3: BẢNG DÒ NHANH (LẬT THẺ TOÀN BỘ BẢNG) -->
+                <div id="quiz-flashgrid-area" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm">Chế độ Giáo viên / Học viên Dò bài trực tiếp trên bảng</h3>
+                            <p class="text-xs text-slate-500">Toàn bộ phiên âm Romaji đã được ẩn. Hãy đọc to mặt chữ rồi bấm vào ô để kiểm tra đáp án & nghe giọng chuẩn!</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="toggleAllFlashCards(true)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Mở tất cả đáp án</button>
+                            <button onclick="toggleAllFlashCards(false)" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">Ẩn tất cả để dò</button>
+                        </div>
+                    </div>
+                    <div id="flashgrid-container" class="grid grid-cols-5 gap-2.5 sm:gap-3">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ==================== TAB 4: QUẢN LÝ TÀI KHOẢN (ADMIN DASHBOARD) ==================== -->
+            <section id="section-admin" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Form tạo tài khoản mới (4 cols) -->
+                    <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 self-start">
+                        <h3 class="font-extrabold text-slate-900 text-base mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus text-red-600"></i> Cấp tài khoản học viên mới
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-4">Chỉ những tài khoản có trong danh sách này mới được phép đăng nhập vào hệ thống.</p>
+
+                        <form id="admin-add-user-form" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Họ và tên hiển thị</label>
+                                <input type="text" id="new-user-fullname" required placeholder="VD: Nguyễn Văn A" 
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-red-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Tên đăng nhập (Username)</label>
+                                <input type="text" id="new-user-username" required placeholder="VD: hocvien2" 
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-red-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu khởi tạo</label>
+                                <input type="text" id="new-user-password" required placeholder="VD: 123456" 
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-red-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Vai trò phân quyền</label>
+                                <select id="new-user-role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-red-500 outline-none">
+                                    <option value="student">Học viên (Student)</option>
+                                    <option value="admin">Quản trị viên / Giáo viên (Admin)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-red-600 text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Tạo tài khoản ngay
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Danh sách tài khoản & Tiến độ học viên (8 cols) -->
+                    <div class="lg:col-span-8 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                                    <i class="fa-solid fa-users text-slate-700"></i> Danh sách Tài khoản được cấp phép
+                                </h3>
+                                <p class="text-xs text-slate-500">Theo dõi tiến độ tập viết, điểm kiểm tra và quản lý quyền truy cập lớp học</p>
+                            </div>
+                            <span id="admin-total-users" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0 tài khoản</span>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50">
+                                        <th class="py-3 px-3 rounded-tl-xl">Học viên / Tài khoản</th>
+                                        <th class="py-3 px-3">Vai trò</th>
+                                        <th class="py-3 px-3">Tiến độ học</th>
+                                        <th class="py-3 px-3">Ngày tạo</th>
+                                        <th class="py-3 px-3 text-right rounded-tr-xl">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-users-tbody" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Render bằng JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
+            <p><strong>NIHONGO MASTER</strong> — Tài liệu giảng dạy Bảng chữ cái Tiếng Nhật Sơ cấp (Hiragana & Katakana). Bấm vào bất kỳ chữ cái nào để nghe phát âm chuẩn.</p>
+        </footer>
+    </div>
+
+    <!-- ==================== MODAL ĐẶT LẠI MẬT KHẨU (ADMIN) ==================== -->
+    <div id="reset-pw-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Đặt lại mật khẩu</h3>
+            <p id="reset-pw-subtitle" class="text-xs text-slate-500 mb-4">Tài khoản: hocvien1</p>
+            <input type="text" id="reset-pw-input" placeholder="Nhập mật khẩu mới..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm mb-4 outline-none focus:border-red-500">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeResetPwModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Hủy</button>
+                <button onclick="confirmResetPassword()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 text-white hover:bg-red-700">Lưu mật khẩu mới</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+    <script>
+        /* ============================================================================
+           1. CƠ SỞ DỮ LIỆU BẢNG CHỮ CÁI CHUẨN THEO GIÁO TRÌNH (HIRAGANA & KATAKANA)
+           Bao gồm: 46 nguyên âm cơ bản (đủ 50 ô lưới chuẩn có ô trống),
+           Biến âm Dakuten & Handakuten, Âm ghép Yoon, Quy tắc đặc biệt & Hướng dẫn nét.
+        ============================================================================ */
+        const BASIC_ALPHABET_GRID = [
+            // Hàng A
+            { row: 'a', hira: 'あ', kata: 'ア', romaji: 'a', hVocab: 'あり', hMean: 'Con kiến', kVocab: 'アメリカ', kMean: 'Nước Mỹ', strokes: 3, guide: 'Nét 1: Ngang ngắn trên. Nét 2: Sổ cong dọc. Nét 3: Vòng xoắn mềm mại bao quanh.', kStrokes: 2, kGuide: 'Nét 1: Ngang rồi gập phẩy xuống trái. Nét 2: Phẩy cong từ giữa xuống trái.' },
+            { row: 'a', hira: 'い', kata: 'イ', romaji: 'i', hVocab: 'いぬ', hMean: 'Con chó', kVocab: 'インド', kMean: 'Ấn Độ', strokes: 2, guide: 'Nét 1: Cong dọc bên trái, hất nhẹ lên. Nét 2: Cong ngắn bên phải, thấp hơn nét 1.', kStrokes: 2, kGuide: 'Nét 1: Phẩy xiên từ trên phải xuống trái. Nét 2: Sổ thẳng từ giữa nét 1 xuống.' },
+            { row: 'a', hira: 'う', kata: 'ウ', romaji: 'u', hVocab: 'うみ', hMean: 'Biển cả', kVocab: 'ウイルス', kMean: 'Vi-rút', strokes: 2, guide: 'Nét 1: Chấm xiên ngắn trên đỉnh. Nét 2: Cong vòng rộng từ trái sang phải rồi thuôn xuống.', kStrokes: 3, kGuide: 'Nét 1: Sổ ngắn đỉnh. Nét 2: Sổ ngắn bên trái. Nét 3: Ngang rồi phẩy dài xuống trái.' },
+            { row: 'a', hira: 'え', kata: 'エ', romaji: 'e', hVocab: 'えき', hMean: 'Nhà ga', kVocab: 'エレベーター', kMean: 'Thang máy', strokes: 2, guide: 'Nét 1: Chấm xiên trên. Nét 2: Ngang, xiên chéo xuống trái rồi lượn sóng giống chữ Z mềm.', kStrokes: 3, kGuide: 'Nét 1: Ngang ngắn trên. Nét 2: Sổ thẳng ở giữa. Nét 3: Ngang dài ở đáy.' },
+            { row: 'a', hira: 'お', kata: 'オ', romaji: 'o', hVocab: 'おちゃ', hMean: 'Trà xanh', kVocab: 'オレンジ', kMean: 'Quả cam', strokes: 3, guide: 'Nét 1: Ngang ngắn. Nét 2: Sổ thẳng rồi vòng tròn lớn sang phải. Nét 3: Chấm nhỏ góc trên phải.', kStrokes: 3, kGuide: 'Nét 1: Ngang dài. Nét 2: Sổ thẳng có móc hất lên. Nét 3: Phẩy xiên sang trái.' },
+
+            // Hàng KA
+            { row: 'ka', hira: 'か', kata: 'カ', romaji: 'ka', hVocab: 'かさ', hMean: 'Cái ô (dù)', kVocab: 'カメラ', kMean: 'Máy ảnh', strokes: 3, guide: 'Nét 1: Ngang gập móc trái. Nét 2: Phẩy xiên cắt qua. Nét 3: Chấm xiên ngắn bên phải.', kStrokes: 2, kGuide: 'Nét 1: Ngang gập góc nhọn có móc hất. Nét 2: Phẩy dài từ trên xuống trái.' },
+            { row: 'ka', hira: 'き', kata: 'キ', romaji: 'ki', hVocab: 'きって', hMean: 'Con tem', kVocab: 'キロ', kMean: 'Ki-lô-gam', strokes: 4, guide: 'Nét 1 & 2: Hai nét ngang song song. Nét 3: Sổ xiên cắt qua. Nét 4: Vòng cong đáy.', kStrokes: 3, kGuide: 'Nét 1 & 2: Hai nét ngang hơi chếch lên. Nét 3: Sổ xiên cắt qua cả hai nét ngang.' },
+            { row: 'ka', hira: 'く', kata: 'ク', romaji: 'ku', hVocab: 'くつ', hMean: 'Đôi giày', kVocab: 'クラス', kMean: 'Lớp học', strokes: 1, guide: 'Nét 1: Một nét duy nhất gập góc nhọn ở giữa hướng sang trái (giống dấu <).', kStrokes: 2, kGuide: 'Nét 1: Phẩy ngắn trên trái. Nét 2: Ngang ngắn rồi phẩy cong dài xuống trái.' },
+            { row: 'ka', hira: 'け', kata: 'ケ', romaji: 'ke', hVocab: 'けいたい', hMean: 'Điện thoại', kVocab: 'ケーキ', kMean: 'Bánh ngọt', strokes: 3, guide: 'Nét 1: Sổ cong bên trái, hất nhẹ. Nét 2: Ngang ngắn bên phải. Nét 3: Sổ phẩy cong xuống.', kStrokes: 3, kGuide: 'Nét 1: Phẩy ngắn trái. Nét 2: Ngang dài. Nét 3: Từ giữa nét ngang phẩy cong xuống trái.' },
+            { row: 'ka', hira: 'こ', kata: 'コ', romaji: 'ko', hVocab: 'こども', hMean: 'Trẻ em', kVocab: 'コーヒー', kMean: 'Cà phê', strokes: 2, guide: 'Nét 1: Ngang cong nhẹ trên, có móc nhỏ. Nét 2: Cong lòng chảo phía dưới.', kStrokes: 2, kGuide: 'Nét 1: Ngang rồi gập vuông góc sổ xuống. Nét 2: Ngang đáy nối khép góc phải.' },
+
+            // Hàng SA
+            { row: 'sa', hira: 'さ', kata: 'サ', romaji: 'sa', hVocab: 'さくら', hMean: 'Hoa anh đào', kVocab: 'サッカー', kMean: 'Bóng đá', strokes: 3, guide: 'Nét 1: Ngang hơi chếch. Nét 2: Xiên cắt qua nét 1. Nét 3: Vòng cong mềm phía dưới.', kStrokes: 3, kGuide: 'Nét 1: Ngang dài. Nét 2: Sổ ngắn bên trái. Nét 3: Sổ bên phải hơi cong nhẹ sang trái.' },
+            { row: 'sa', hira: 'し', kata: 'シ', romaji: 'shi', hVocab: 'しんぶん', hMean: 'Tờ báo', kVocab: 'シャツ', kMean: 'Áo sơ mi', strokes: 1, guide: 'Nét 1: Sổ thẳng từ trên xuống rồi uốn cong tròn hất lên bên phải (giống lưỡi câu).', kStrokes: 3, kGuide: 'Nét 1 & 2: Hai chấm xiên xếp dọc. Nét 3: Hất dài từ dưới trái lên trên phải (chú ý phân biệt với ツ).' },
+            { row: 'sa', hira: 'す', kata: 'ス', romaji: 'su', hVocab: 'すし', hMean: 'Món Sushi', kVocab: 'スーパー', kMean: 'Siêu thị', strokes: 2, guide: 'Nét 1: Ngang dài. Nét 2: Sổ thẳng, thắt nút tròn nhỏ ở giữa rồi phẩy cong xuống trái.', kStrokes: 2, kGuide: 'Nét 1: Ngang rồi phẩy cong dài xuống trái. Nét 2: Chấm xiên từ giữa nét 1 sang phải.' },
+            { row: 'sa', hira: 'せ', kata: 'セ', romaji: 'se', hVocab: 'せんせい', hMean: 'Giáo viên', kVocab: 'セーター', kMean: 'Áo len', strokes: 3, guide: 'Nét 1: Ngang dài. Nét 2: Sổ ngắn bên phải có móc. Nét 3: Sổ bên trái rồi gập ngang đáy.', kStrokes: 2, kGuide: 'Nét 1: Ngang chếch lên rồi gập phẩy xuống trái. Nét 2: Sổ thẳng rồi bẻ ngang sang phải.' },
+            { row: 'sa', hira: 'そ', kata: 'ソ', romaji: 'so', hVocab: 'そら', hMean: 'Bầu trời', kVocab: 'ソファ', kMean: 'Ghế sô-pha', strokes: 1, guide: 'Nét 1: Viết liền một mạch gồm nét zic-zac trên và vòng cong chữ C phía dưới.', kStrokes: 2, kGuide: 'Nét 1: Chấm xiên trên trái. Nét 2: Phẩy dài từ trên phải xuống dưới trái (nhìn từ trên xuống).' },
+
+            // Hàng TA
+            { row: 'ta', hira: 'た', kata: 'タ', romaji: 'ta', hVocab: 'たまご', hMean: 'Quả trứng', kVocab: 'タクシー', kMean: 'Xe tắc-xi', strokes: 4, guide: 'Nét 1: Ngang ngắn. Nét 2: Phẩy xiên dài. Nét 3 & 4: Hai nét ngang cong nhỏ bên phải (giống chữ こ).', kStrokes: 3, kGuide: 'Nét 1: Phẩy ngắn trái. Nét 2: Ngang rồi phẩy dài xuống trái. Nét 3: Chấm xiên nằm bên trong.' },
+            { row: 'ta', hira: 'ち', kata: 'チ', romaji: 'chi', hVocab: 'ちず', hMean: 'Bản đồ', kVocab: 'チーズ', kMean: 'Phô mai', strokes: 2, guide: 'Nét 1: Ngang ngắn. Nét 2: Sổ xiên xuống rồi uốn vòng cung lớn sang phải.', kStrokes: 3, kGuide: 'Nét 1: Phẩy ngang ngắn trên đỉnh. Nét 2: Ngang dài. Nét 3: Sổ từ trên xuống rồi cong nhẹ sang trái.' },
+            { row: 'ta', hira: 'つ', kata: 'ツ', romaji: 'tsu', hVocab: 'つくえ', hMean: 'Cái bàn', kVocab: 'ツアー', kMean: 'Chuyến du lịch', strokes: 1, guide: 'Nét 1: Ngang từ trái sang phải rồi uốn cong tròn xuống dưới thuôn về bên trái.', kStrokes: 3, kGuide: 'Nét 1 & 2: Hai chấm xiên xếp ngang. Nét 3: Phẩy dài từ trên phải xuống dưới trái (khác シ).' },
+            { row: 'ta', hira: 'て', kata: 'テ', romaji: 'te', hVocab: 'てがみ', hMean: 'Bức thư', kVocab: 'テレビ', kMean: 'Ti-vi', strokes: 1, guide: 'Nét 1: Ngang từ trái sang phải rồi uốn vòng cung lớn hình chữ C ngược.', kStrokes: 3, kGuide: 'Nét 1: Ngang ngắn trên. Nét 2: Ngang dài giữa. Nét 3: Từ giữa nét 2 phẩy cong xuống trái.' },
+            { row: 'ta', hira: 'と', kata: 'ト', romaji: 'to', hVocab: 'とけい', hMean: 'Đồng hồ', kVocab: 'トイレ', kMean: 'Nhà vệ sinh', strokes: 2, guide: 'Nét 1: Chấm xiên ngắn từ trên xuống. Nét 2: Vòng cong chữ C ôm lấy chân nét 1.', kStrokes: 2, kGuide: 'Nét 1: Sổ thẳng từ trên xuống dưới. Nét 2: Chấm xiên từ giữa thân nét 1 sang phải.' },
+
+            // Hàng NA
+            { row: 'na', hira: 'な', kata: 'ナ', romaji: 'na', hVocab: 'なつ', hMean: 'Mùa hè', kVocab: 'ナイフ', kMean: 'Con dao', strokes: 4, guide: 'Nét 1 & 2: Tạo hình dấu thập lệch trái. Nét 3: Chấm trên phải. Nét 4: Sổ thẳng rồi thắt nút đáy.', kStrokes: 2, kGuide: 'Nét 1: Ngang dài. Nét 2: Sổ từ trên xuống cắt qua nét 1 rồi uốn cong nhẹ sang trái.' },
+            { row: 'na', hira: 'に', kata: 'ニ', romaji: 'ni', hVocab: 'にほん', hMean: 'Nhật Bản', kVocab: 'ニュース', kMean: 'Tin tức', strokes: 3, guide: 'Nét 1: Sổ cong bên trái có hất. Nét 2 & 3: Hai nét ngang cong nhẹ bên phải (giống chữ こ).', kStrokes: 2, kGuide: 'Nét 1: Ngang ngắn phía trên. Nét 2: Ngang dài hơn phía dưới (giống số 2 chữ Hán).' },
+            { row: 'na', hira: 'ぬ', kata: 'ヌ', romaji: 'nu', hVocab: 'ぬの', hMean: 'Vải vóc', kVocab: 'ヌードル', kMean: 'Mì sợi', strokes: 2, guide: 'Nét 1: Cong xiên xuống phải. Nét 2: Phẩy cắt chéo, vòng lớn sang phải và thắt nút nhỏ ở đuôi.', kStrokes: 2, kGuide: 'Nét 1: Ngang rồi phẩy cong dài xuống trái. Nét 2: Chấm xiên cắt ngang qua nét 1.' },
+            { row: 'na', hira: 'ね', kata: 'ネ', romaji: 'ne', hVocab: 'ねこ', hMean: 'Con mèo', kVocab: 'ネクタイ', kMean: 'Cà vạt', strokes: 2, guide: 'Nét 1: Sổ thẳng bên trái. Nét 2: Zic-zac cắt qua nét 1, vòng lên phải rồi thắt nút nhỏ ở đuôi.', kStrokes: 4, kGuide: 'Nét 1: Chấm trên. Nét 2: Ngang gập phẩy trái. Nét 3: Sổ thẳng. Nét 4: Chấm phải.' },
+            { row: 'na', hira: 'の', kata: 'ノ', romaji: 'no', hVocab: 'のみもの', hMean: 'Đồ uống', kVocab: 'ノート', kMean: 'Quyển vở', strokes: 1, guide: 'Nét 1: Từ trên giữa phẩy xuống trái rồi uốn vòng tròn lớn mở sang phải.', kStrokes: 1, kGuide: 'Nét 1: Một nét phẩy cong duy nhất từ trên phải xuống dưới trái.' },
+
+            // Hàng HA
+            { row: 'ha', hira: 'は', kata: 'ハ', romaji: 'ha', hVocab: 'はな', hMean: 'Bông hoa', kVocab: 'ハンカチ', kMean: 'Khăn tay', strokes: 3, guide: 'Nét 1: Sổ cong trái hất nhẹ. Nét 2: Ngang phải. Nét 3: Sổ cắt nét 2 và thắt nút đáy.', kStrokes: 2, kGuide: 'Nét 1: Phẩy xiên sang trái. Nét 2: Chấm xiên dài sang phải (hình chữ Bát 八).' },
+            { row: 'ha', hira: 'ひ', kata: 'ヒ', romaji: 'hi', hVocab: 'ひこうき', hMean: 'Máy bay', kVocab: 'ヒーロー', kMean: 'Anh hùng', strokes: 1, guide: 'Nét 1: Ngang ngắn trái, uốn vòng chữ U sâu rộng rồi phẩy nhẹ xuống phải.', kStrokes: 2, kGuide: 'Nét 1: Ngang chếch lên từ trái sang phải. Nét 2: Sổ thẳng rồi bẻ ngang sang phải.' },
+            { row: 'ha', hira: 'ふ', kata: 'フ', romaji: 'fu', hVocab: 'ふじさん', hMean: 'Núi Phú Sĩ', kVocab: 'フォーク', kMean: 'Cái nĩa', strokes: 4, guide: 'Nét 1: Chấm đỉnh. Nét 2: Cong móc giữa. Nét 3 & 4: Hai chấm đối xứng hai bên.', kStrokes: 1, kGuide: 'Nét 1: Ngang dài rồi gập phẩy cong lớn xuống bên trái.' },
+            { row: 'ha', hira: 'へ', kata: 'ヘ', romaji: 'he', hVocab: 'へや', hMean: 'Căn phòng', kVocab: 'ヘルメット', kMean: 'Mũ bảo hiểm', strokes: 1, guide: 'Nét 1: Đưa nét xiên lên đỉnh nhọn bên trái rồi kéo dài xuống bên phải (giống mái nhà).', kStrokes: 1, kGuide: 'Nét 1: Giống hệt Hiragana へ, góc đỉnh nhọn và dứt khoát hơn.' },
+            { row: 'ha', hira: 'ほ', kata: 'ホ', romaji: 'ho', hVocab: 'ほし', hMean: 'Ngôi sao', kVocab: 'ホテル', kMean: 'Khách sạn', strokes: 4, guide: 'Nét 1: Sổ trái. Nét 2 & 3: Hai ngang song song. Nét 4: Sổ cắt qua và thắt nút đáy.', kStrokes: 4, kGuide: 'Nét 1: Ngang dài. Nét 2: Sổ thẳng có móc hất. Nét 3: Phẩy trái. Nét 4: Chấm phải.' },
+
+            // Hàng MA
+            { row: 'ma', hira: 'ま', kata: 'マ', romaji: 'ma', hVocab: 'まど', hMean: 'Cửa sổ', kVocab: 'マップ', kMean: 'Bản đồ', strokes: 3, guide: 'Nét 1: Ngang dài. Nét 2: Ngang ngắn hơn. Nét 3: Sổ cắt qua hai nét ngang và thắt nút đáy.', kStrokes: 2, kGuide: 'Nét 1: Ngang dài rồi gập phẩy ngắn xuống trái. Nét 2: Chấm xiên chạm vào đuôi nét 1.' },
+            { row: 'ma', hira: 'み', kata: 'ミ', romaji: 'mi', hVocab: 'みず', hMean: 'Nước uống', kVocab: 'ミルク', kMean: 'Sữa tươi', strokes: 2, guide: 'Nét 1: Ngang, xiên xuống trái, vòng nút ở đáy rồi kéo ngang phải. Nét 2: Phẩy cắt đuôi.', kStrokes: 3, kGuide: 'Nét 1, 2, 3: Ba nét chấm xiên song song xếp từ trên xuống dưới (hơi chếch phải).' },
+            { row: 'ma', hira: 'む', kata: 'ム', romaji: 'mu', hVocab: 'むし', hMean: 'Côn trùng', kVocab: 'ゲーム', kMean: 'Trò chơi', strokes: 3, guide: 'Nét 1: Ngang ngắn. Nét 2: Sổ thắt nút giữa rồi uốn cong lên phải. Nét 3: Chấm góc trên phải.', kStrokes: 2, kGuide: 'Nét 1: Phẩy xiên xuống trái rồi bẻ ngang sang phải. Nét 2: Chấm xiên chạm vào đuôi nét 1.' },
+            { row: 'ma', hira: 'め', kata: 'メ', romaji: 'me', hVocab: 'めがね', hMean: 'Cái kính', kVocab: 'メモ', kMean: 'Ghi chú', strokes: 2, guide: 'Nét 1: Cong xiên xuống phải. Nét 2: Phẩy cắt chéo rồi uốn vòng tròn lớn mở sang phải (không thắt nút).', kStrokes: 2, kGuide: 'Nét 1: Phẩy cong dài từ trên phải xuống trái. Nét 2: Chấm xiên cắt ngang qua nét 1.' },
+            { row: 'ma', hira: 'も', kata: 'モ', romaji: 'mo', hVocab: 'もも', hMean: 'Quả đào', kVocab: 'モノレール', kMean: 'Tàu một ray', strokes: 3, guide: 'Nét 1: Sổ cong hình lưỡi câu trước. Nét 2 & 3: Hai nét ngang cắt ngang thân nét 1.', kStrokes: 3, kGuide: 'Nét 1 & 2: Hai nét ngang song song. Nét 3: Sổ cắt qua rồi bẻ ngang cong nhẹ ở đáy.' },
+
+            // Hàng YA (Có 2 ô trống chuẩn giáo trình)
+            { row: 'ya', hira: 'や', kata: 'ヤ', romaji: 'ya', hVocab: 'やま', hMean: 'Ngọn núi', kVocab: 'ヤクルト', kMean: 'Sữa chua Yakult', strokes: 3, guide: 'Nét 1: Ngang cong vòng lớn sang phải. Nét 2: Chấm nhỏ trên. Nét 3: Sổ xiên cắt qua.', kStrokes: 2, kGuide: 'Nét 1: Ngang chếch lên rồi gập phẩy ngắn xuống trái. Nét 2: Sổ xiên dài cắt qua nét 1.' },
+            { empty: true },
+            { row: 'ya', hira: 'ゆ', kata: 'ユ', romaji: 'yu', hVocab: 'ゆき', hMean: 'Tuyết rơi', kVocab: 'ユニフォーム', kMean: 'Đồng phục', strokes: 2, guide: 'Nét 1: Sổ thẳng rồi vòng tròn lớn sang phải ôm vào trong. Nét 2: Sổ phẩy cắt dọc ở giữa.', kStrokes: 2, kGuide: 'Nét 1: Ngang ngắn rồi gập sổ xuống phải. Nét 2: Ngang dài ở đáy chạm chân nét 1.' },
+            { empty: true },
+            { row: 'ya', hira: 'よ', kata: 'ヨ', romaji: 'yo', hVocab: 'よる', hMean: 'Ban đêm', kVocab: 'ヨーロッパ', kMean: 'Châu Âu', strokes: 2, guide: 'Nét 1: Ngang ngắn bên phải. Nét 2: Sổ thẳng xuống rồi thắt nút nhỏ ở đáy.', kStrokes: 3, kGuide: 'Nét 1: Ngang rồi gập sổ thẳng xuống. Nét 2: Ngang giữa. Nét 3: Ngang đáy khép lại.' },
+
+            // Hàng RA
+            { row: 'ra', hira: 'ら', kata: 'ラ', romaji: 'ra', hVocab: 'らいおん', hMean: 'Sư tử', kVocab: 'ラジオ', kMean: 'Đài phát thanh', strokes: 2, guide: 'Nét 1: Chấm xiên trên đỉnh. Nét 2: Sổ ngắn rồi uốn vòng cung lớn sang phải thuôn xuống.', kStrokes: 2, kGuide: 'Nét 1: Ngang ngắn phía trên. Nét 2: Ngang dài hơn rồi gập phẩy cong xuống trái.' },
+            { row: 'ra', hira: 'り', kata: 'リ', romaji: 'ri', hVocab: 'りんご', hMean: 'Quả táo', kVocab: 'リモコン', kMean: 'Điều khiển từ xa', strokes: 2, guide: 'Nét 1: Sổ ngắn bên trái có hất nhẹ. Nét 2: Sổ dài bên phải uốn cong nhẹ sang trái.', kStrokes: 2, kGuide: 'Nét 1: Sổ thẳng ngắn bên trái. Nét 2: Sổ thẳng bên phải dài hơn, phẩy nhẹ ở đuôi.' },
+            { row: 'ra', hira: 'る', kata: 'ル', romaji: 'ru', hVocab: 'るす', hMean: 'Vắng nhà', kVocab: 'ルール', kMean: 'Quy tắc', strokes: 1, guide: 'Nét 1: Viết liền mạch giống chữ ろ nhưng có thêm vòng thắt nút nhỏ ở góc dưới bên trái.', kStrokes: 2, kGuide: 'Nét 1: Phẩy cong dài từ trên xuống trái. Nét 2: Sổ thẳng rồi hất cong lên bên phải.' },
+            { row: 'ra', hira: 'れ', kata: 'レ', romaji: 're', hVocab: 'れいぞうこ', hMean: 'Tủ lạnh', kVocab: 'レストラン', kMean: 'Nhà hàng', strokes: 2, guide: 'Nét 1: Sổ thẳng. Nét 2: Zic-zac cắt ngang nét 1 rồi uốn vòng lên cao và hất nhẹ ở đuôi.', kStrokes: 1, kGuide: 'Nét 1: Sổ thẳng từ trên xuống rồi bẻ góc nhọn hất dài lên phía bên phải.' },
+            { row: 'ra', hira: 'ろ', kata: 'ロ', romaji: 'ro', hVocab: 'ろうそく', hMean: 'Cây nến', kVocab: 'ロボット', kMean: 'Người máy', strokes: 1, guide: 'Nét 1: Ngang, xiên chéo xuống trái rồi vòng cung tròn mở sang phải (không thắt nút như る).', kStrokes: 3, kGuide: 'Nét 1: Sổ trái. Nét 2: Ngang trên gập sổ phải. Nét 3: Ngang đáy khép thành hình vuông.' },
+
+            // Hàng WA & N
+            { row: 'wa', hira: 'わ', kata: 'ワ', romaji: 'wa', hVocab: 'わたし', hMean: 'Tôi', kVocab: 'ワイン', kMean: 'Rượu vang', strokes: 2, guide: 'Nét 1: Sổ thẳng. Nét 2: Zic-zac cắt ngang nét 1 rồi uốn vòng cung tròn lớn sang phải.', kStrokes: 2, kGuide: 'Nét 1: Sổ ngắn bên trái. Nét 2: Ngang từ đầu nét 1 rồi gập phẩy cong xuống trái.' },
+            { empty: true },
+            { empty: true },
+            { empty: true },
+            { row: 'wa', hira: 'を', kata: 'ヲ', romaji: 'wo (o)', hVocab: 'ほんをよむ', hMean: 'Đọc sách (Trợ từ)', kVocab: 'ヲタク', kMean: 'Otaku (Tín đồ)', strokes: 3, guide: 'Nét 1: Ngang ngắn. Nét 2: Xiên rồi uốn móc sang phải. Nét 3: Cong chữ C ôm lấy phần dưới.', kStrokes: 3, kGuide: 'Nét 1: Ngang dài trên. Nét 2: Ngang ngắn giữa. Nét 3: Phẩy cong dài từ đầu nét 1 xuống trái.' },
+
+            // Hàng N (Đứng cuối bảng)
+            { row: 'wa', hira: 'ん', kata: 'ン', romaji: 'n', hVocab: 'にほん', hMean: 'Nhật Bản', kVocab: 'パン', kMean: 'Bánh mì', strokes: 1, guide: 'Nét 1: Phẩy xiên dài xuống trái, bật ngược lên giữa thân rồi uốn cong hất lên phải.', kStrokes: 2, kGuide: 'Nét 1: Chấm xiên trên trái. Nét 2: Hất dài từ dưới trái lên trên phải (chú ý phân biệt với ソ).' },
+            { empty: true }, { empty: true }, { empty: true }, { empty: true }
+        ];
+
+        // 2. BIẾN ÂM / ÂM ĐỤC (DAKUTEN ゛ & HANDAKUTEN ゜)
+        const DAKUTEN_DATA = [
+            { group: 'Hàng G (か + ゛)', items: [
+                { hira: 'が', kata: 'ガ', romaji: 'ga', vocab: 'がっこう / ガラス', mean: 'Trường học / Kính' },
+                { hira: 'ぎ', kata: 'ギ', romaji: 'gi', vocab: 'ぎんこう / ギター', mean: 'Ngân hàng / Đàn ghi-ta' },
+                { hira: 'ぐ', kata: 'グ', romaji: 'gu', vocab: 'ぐあい / グループ', mean: 'Tình trạng / Nhóm' },
+                { hira: 'げ', kata: 'ゲ', romaji: 'ge', vocab: 'げんき / ゲーム', mean: 'Khỏe mạnh / Trò chơi' },
+                { hira: 'ご', kata: 'ゴ', romaji: 'go', vocab: 'ごはん / ゴミ', mean: 'Cơm / Rác thải' }
+            ]},
+            { group: 'Hàng Z (さ + ゛)', items: [
+                { hira: 'ざ', kata: 'ザ', romaji: 'za', vocab: 'ざっし / ピザ', mean: 'Tạp chí / Bánh Pizza' },
+                { hira: 'じ', kata: 'ジ', romaji: 'ji', vocab: 'じしょ / ジュース', mean: 'Từ điển / Nước ép' },
+                { hira: 'ず', kata: 'ズ', romaji: 'zu', vocab: 'ちず / ズボン', mean: 'Bản đồ / Quần dài' },
+                { hira: 'ぜ', kata: 'ゼ', romaji: 'ze', vocab: 'ぜんぶ / ゼロ', mean: 'Toàn bộ / Số không' },
+                { hira: 'ぞ', kata: 'ゾ', romaji: 'zo', vocab: 'かぞく / ゾウ', mean: 'Gia đình / Con voi' }
+            ]},
+            { group: 'Hàng D (た + ゛) — Lưu ý ぢ(ji) & づ(zu)', items: [
+                { hira: 'だ', kata: 'ダ', romaji: 'da', vocab: 'だいがく / ダンス', mean: 'Đại học / Khiêu vũ' },
+                { hira: 'ぢ', kata: 'ヂ', romaji: 'ji (di)', vocab: 'はなぢ', mean: 'Chảy máu cam' },
+                { hira: 'づ', kata: 'ヅ', romaji: 'zu (du)', vocab: 'つづく', mean: 'Tiếp tục' },
+                { hira: 'で', kata: 'デ', romaji: 'de', vocab: 'でんしゃ / デパート', mean: 'Tàu điện / Trung tâm TM' },
+                { hira: 'ど', kata: 'ド', romaji: 'do', vocab: 'ドア / ドイツ', mean: 'Cánh cửa / Nước Đức' }
+            ]},
+            { group: 'Hàng B (は + ゛)', items: [
+                { hira: 'ば', kata: 'バ', romaji: 'ba', vocab: 'かばん / バス', mean: 'Cặp sách / Xe buýt' },
+                { hira: 'び', kata: 'ビ', romaji: 'bi', vocab: 'びょういん / ビール', mean: 'Bệnh viện / Bia' },
+                { hira: 'ぶ', kata: 'ブ', romaji: 'bu', vocab: 'ぶたにく / テーブル', mean: 'Thịt lợn / Cái bàn' },
+                { hira: 'べ', kata: 'ベ', romaji: 'be', vocab: 'べんきょう / ベッド', mean: 'Học tập / Giường ngủ' },
+                { hira: 'ぼ', kata: 'ボ', romaji: 'bo', vocab: 'ぼうし / ボールペン', mean: 'Cái mũ / Bút bi' }
+            ]},
+            { group: 'Hàng P — Bán đục (は + ゜)', items: [
+                { hira: 'ぱ', kata: 'パ', romaji: 'pa', vocab: 'ぱん / パソコン', mean: 'Bánh mì / Máy tính cá nhân' },
+                { hira: 'ぴ', kata: 'ピ', romaji: 'pi', vocab: 'えんぴつ / ピアノ', mean: 'Bút chì / Đàn Piano' },
+                { hira: 'ぷ', kata: 'プ', romaji: 'pu', vocab: 'てんぷら / プール', mean: 'Món Tempura / Hồ bơi' },
+                { hira: 'ぺ', kata: 'ペ', romaji: 'pe', vocab: 'ぺらぺら / ペン', mean: 'Trôi chảy / Cây bút' },
+                { hira: 'ぽ', kata: 'ポ', romaji: 'po', vocab: 'さんぽ / ポスト', mean: 'Đi dạo / Hòm thư' }
+            ]}
+        ];
+
+        // 3. ÂM GHÉP (YOON - Chữ や/ゆ/よ viết nhỏ bằng 1/2)
+        const YOON_DATA = [
+            { hira: 'きゃ', kata: 'キャ', romaji: 'kya', vocab: 'きゃく / キャンプ', mean: 'Khách hàng / Cắm trại' },
+            { hira: 'きゅ', kata: 'キュ', romaji: 'kyu', vocab: 'きゅうり / キュート', mean: 'Dưa chuột / Dễ thương' },
+            { hira: 'きょ', kata: 'キョ', romaji: 'kyo', vocab: 'きょうしつ / キョウト', mean: 'Phòng học / Kyoto' },
+
+            { hira: 'しゃ', kata: 'シャ', romaji: 'sha', vocab: 'しゃしん / シャツ', mean: 'Bức ảnh / Áo sơ mi' },
+            { hira: 'しゅ', kata: 'シュ', romaji: 'shu', vocab: 'しゅくだい / ジュース', mean: 'Bài tập về nhà / Nước ép' },
+            { hira: 'しょ', kata: 'ショ', romaji: 'sho', vocab: 'しょくどう / ショッピング', mean: 'Nhà ăn / Mua sắm' },
+
+            { hira: 'ちゃ', kata: 'チャ', romaji: 'cha', vocab: 'おちゃ / チャンス', mean: 'Trà / Cơ hội' },
+            { hira: 'ちゅ', kata: 'チュ', romaji: 'chu', vocab: 'ちゅうごく / チューリップ', mean: 'Trung Quốc / Hoa Tulip' },
+            { hira: 'ちょ', kata: 'チョ', romaji: 'cho', vocab: 'ちょうちょ / チョコレート', mean: 'Con bướm / Sô-cô-la' },
+
+            { hira: 'にゃ', kata: 'ニャ', romaji: 'nya', vocab: 'にゃんこ', mean: 'Chú mèo con' },
+            { hira: 'にゅ', kata: 'ニュ', romaji: 'nyu', vocab: 'ぎゅうにゅう / ニュース', mean: 'Sữa bò / Tin tức' },
+            { hira: 'にょ', kata: 'ニョ', romaji: 'nyo', vocab: 'にょうぼう', mean: 'Vợ (cách nói thân mật)' },
+
+            { hira: 'ひゃ', kata: 'ヒャ', romaji: 'hya', vocab: 'ひゃく', mean: 'Số 100' },
+            { hira: 'ひゅ', kata: 'ヒュ', romaji: 'hyu', vocab: 'ヒューズ', mean: 'Cầu chì' },
+            { hira: 'ひょ', kata: 'ヒョ', romaji: 'hyo', vocab: 'びょういん', mean: 'Bệnh viện (びょ)' },
+
+            { hira: 'みゃ', kata: 'ミャ', romaji: 'mya', vocab: 'みゃく / ミャンマー', mean: 'Mạch đập / Myanmar' },
+            { hira: 'みゅ', kata: 'ミュ', romaji: 'myu', vocab: 'ミュージック', mean: 'Âm nhạc' },
+            { hira: 'みょ', kata: 'ミョ', romaji: 'myo', vocab: 'みょうじ', mean: 'Họ (tên họ)' },
+
+            { hira: 'りゃ', kata: 'リャ', romaji: 'rya', vocab: 'りゃくご', mean: 'Từ viết tắt' },
+            { hira: 'りゅ', kata: 'リュ', romaji: 'ryu', vocab: 'りゅうがくせい', mean: 'Du học sinh' },
+            { hira: 'りょ', kata: 'リョ', romaji: 'ryo', vocab: 'りょこう', mean: 'Du lịch' },
+
+            { hira: 'ぎゃ', kata: 'ギャ', romaji: 'gya', vocab: 'ぎゃく / ギャル', mean: 'Ngược lại / Cô gái' },
+            { hira: 'ぎゅ', kata: 'ギュ', romaji: 'gyu', vocab: 'ぎゅうにく', mean: 'Thịt bò' },
+            { hira: 'ぎょ', kata: 'ギョ', romaji: 'gyo', vocab: 'にんぎょう / ギョーザ', mean: 'Búp bê / Há cảo' },
+
+            { hira: 'じゃ', kata: 'ジャ', romaji: 'ja', vocab: 'じゃあね / ジャム', mean: 'Tạm biệt nhé / Mứt' },
+            { hira: 'じゅ', kata: 'ジュ', romaji: 'ju', vocab: 'じゅぎょう / ジュース', mean: 'Giờ học / Nước trái cây' },
+            { hira: 'じょ', kata: 'ジョ', romaji: 'jo', vocab: 'じょうず / ジョギング', mean: 'Giỏi giang / Chạy bộ' },
+
+            { hira: 'びゃ', kata: 'ビャ', romaji: 'bya', vocab: 'さんびゃく', mean: 'Số 300' },
+            { hira: 'びゅ', kata: 'ビュ', romaji: 'byu', vocab: 'インタビュー', mean: 'Phỏng vấn' },
+            { hira: 'びょ', kata: 'ビョ', romaji: 'byo', vocab: 'びょうき', mean: 'Bệnh tật' },
+
+            { hira: 'ぴゃ', kata: 'ピャ', romaji: 'pya', vocab: 'ろっぴゃく', mean: 'Số 600' },
+            { hira: 'ぴゅ', kata: 'ピュ', romaji: 'pyu', vocab: 'コンピューター', mean: 'Máy vi tính' },
+            { hira: 'ぴょ', kata: 'ピョ', romaji: 'pyo', vocab: 'はっぴょう', mean: 'Phát biểu / Thuyết trình' }
+        ];
+
+        /* ============================================================================
+           2. QUẢN LÝ TÀI KHOẢN & LƯU TRỮ LOCALSTORAGE (ADMIN + HỌC VIÊN)
+        ============================================================================ */
+        const STORAGE_USERS_KEY = 'nihongo_master_users_v1';
+        const STORAGE_SESSION_KEY = 'nihongo_master_session_v1';
+
+        const DEFAULT_USERS = [
+            {
+                username: 'admin',
+                password: 'admin123',
+                fullName: 'Giáo viên Quản trị (Admin)',
+                role: 'admin',
+                createdAt: '2026-01-01',
+                progress: { written: [], bestScore: 0, mistakes: [] }
+            },
+            {
+                username: 'hocvien1',
+                password: '123456',
+                fullName: 'Nguyễn Minh Anh (Học viên 1)',
+                role: 'student',
+                createdAt: '2026-01-15',
+                progress: { written: ['あ_hira', 'い_hira', 'ア_kata'], bestScore: 80, mistakes: [] }
+            }
+        ];
+
+        function getUsers() {
+            const raw = localStorage.getItem(STORAGE_USERS_KEY);
+            if (!raw) {
+                localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(DEFAULT_USERS));
+                return DEFAULT_USERS;
+            }
+            return JSON.parse(raw);
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+        }
+
+        function getCurrentUser() {
+            const username = localStorage.getItem(STORAGE_SESSION_KEY);
+            if (!username) return null;
+            return getUsers().find(u => u.username === username) || null;
+        }
+
+        function updateCurrentUserProgress(updaterFn) {
+            const current = getCurrentUser();
+            if (!current) return;
+            const users = getUsers();
+            const idx = users.findIndex(u => u.username === current.username);
+            if (idx !== -1) {
+                updaterFn(users[idx].progress);
+                saveUsers(users);
+                refreshProgressBar();
+            }
+        }
+
+        /* ============================================================================
+           3. HỆ THỐNG THÔNG BÁO TOAST & MODAL XÁC NHẬN
+        ============================================================================ */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-700',
+                error: 'bg-red-600 text-white border-red-700',
+                warning: 'bg-amber-500 text-slate-900 border-amber-600',
+                info: 'bg-slate-900 text-white border-slate-700'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                warning: 'fa-triangle-exclamation',
+                info: 'fa-volume-high'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold transform transition-all duration-300 translate-y-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span class="flex-1 leading-snug">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        let confirmCallback = null;
+        function showConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        document.getElementById('confirm-cancel-btn').onclick = () => {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            document.getElementById('confirm-modal').classList.remove('flex');
+            confirmCallback = null;
+        };
+
+        document.getElementById('confirm-ok-btn').onclick = () => {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            document.getElementById('confirm-modal').classList.remove('flex');
+            if (confirmCallback) confirmCallback();
+        };
+
+        /* ============================================================================
+           4. HỆ THỐNG PHÁT ÂM CHUẨN TIẾNG NHẬT (WEB SPEECH API - ja-JP)
+        ============================================================================ */
+        let speechRate = 1.0;
+        let jpVoice = null;
+
+        function loadJapaneseVoice() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            jpVoice = voices.find(v => v.lang === 'ja-JP' || v.lang === 'ja_JP') || 
+                      voices.find(v => v.lang.toLowerCase().startsWith('ja'));
+            const badge = document.getElementById('voice-status-badge');
+            if (badge) {
+                if (jpVoice) {
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span><span>Giọng chuẩn: <strong>${jpVoice.name}</strong></span>`;
+                } else {
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span><span>Dùng giọng đọc mặc định trình duyệt (ja-JP)</span>`;
+                }
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            loadJapaneseVoice();
+            window.speechSynthesis.onvoiceschanged = loadJapaneseVoice;
+        }
+
+        function setSpeechRate(rate) {
+            speechRate = rate;
+            document.getElementById('rate-normal').className = rate === 1.0 
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-red-600 text-white transition' 
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+            document.getElementById('rate-slow').className = rate === 0.65 
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-red-600 text-white transition' 
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+            showToast(rate === 1.0 ? 'Tốc độ đọc: Bình thường (1.0x)' : 'Tốc độ đọc: Chậm rõ từng âm (0.65x)', 'info');
+        }
+
+        function speakJapanese(text, cardElement = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Trình duyệt của bạn chưa hỗ trợ Web Speech API.', 'warning');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            
+            // Xử lý phát âm riêng cho chữ を/ヲ để đọc chuẩn là "o"
+            let cleanText = text.replace(/\(.*\)/g, '').trim();
+            if (cleanText === 'を' || cleanText === 'ヲ') cleanText = 'お';
+
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'ja-JP';
+            if (jpVoice) utterance.voice = jpVoice;
+            utterance.rate = speechRate;
+            utterance.pitch = 1.0;
+
+            if (cardElement) {
+                document.querySelectorAll('.speaking-active').forEach(el => el.classList.remove('speaking-active'));
+                cardElement.classList.add('speaking-active');
+                utterance.onend = () => cardElement.classList.remove('speaking-active');
+                utterance.onerror = () => cardElement.classList.remove('speaking-active');
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        /* ============================================================================
+           5. ĐĂNG NHẬP, PHÂN QUYỀN & ĐIỀU HƯỚNG TAB
+        ============================================================================ */
+        function quickFillLogin(user, pass) {
+            document.getElementById('login-username').value = user;
+            document.getElementById('login-password').value = pass;
+            showToast(`Đã điền sẵn thông tin tài khoản "${user}". Bấm Đăng nhập!`, 'info');
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            const users = getUsers();
+            const found = users.find(u => u.username === username && u.password === password);
+
+            if (!found) {
+                showToast('Sai tên đăng nhập hoặc mật khẩu! Vui lòng kiểm tra lại.', 'error');
+                return;
+            }
+
+            localStorage.setItem(STORAGE_SESSION_KEY, found.username);
+            showToast(`Chào mừng ${found.fullName} đến với lớp học!`, 'success');
+            initAppForUser(found);
+        });
+
+        function logout() {
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+            showToast('Đã đăng xuất khỏi hệ thống.', 'info');
+        }
+
+        function initAppForUser(user) {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+
+            document.getElementById('nav-user-name').textContent = user.fullName;
+            document.getElementById('nav-user-role').textContent = user.role === 'admin' ? 'Giáo viên / Admin' : 'Học viên lớp Sơ cấp';
+
+            const adminTab = document.getElementById('tab-admin');
+            if (user.role === 'admin') {
+                adminTab.classList.remove('hidden');
+                renderAdminUsersTable();
+            } else {
+                adminTab.classList.add('hidden');
+            }
+
+            refreshProgressBar();
+            renderAlphabetSection();
+            initWritingSection();
+            initQuiz();
+        }
+
+        function refreshProgressBar() {
+            const user = getCurrentUser();
+            if (!user) return;
+            const writtenCount = user.progress?.written?.length || 0;
+            const bestScore = user.progress?.bestScore || 0;
+            const mistakesCount = user.progress?.mistakes?.length || 0;
+            document.getElementById('stat-written-count').textContent = writtenCount;
+            document.getElementById('stat-best-score').textContent = bestScore;
+            const mistakeOpt = document.getElementById('mistake-count-option');
+            if (mistakeOpt) mistakeOpt.textContent = mistakesCount;
+        }
+
+        function switchTab(tabName) {
+            ['alphabet', 'writing', 'quiz', 'admin'].forEach(t => {
+                document.getElementById(`section-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) {
+                    btn.classList.remove('bg-red-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+                }
+            });
+
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+                activeBtn.classList.add('bg-red-600', 'text-white', 'shadow-sm');
+            }
+
+            if (tabName === 'writing') {
+                resizeWritingCanvas();
+            } else if (tabName === 'admin') {
+                renderAdminUsersTable();
+            }
+        }
+
+        /* ============================================================================
+           6. TAB 1: HIỂN THỊ BẢNG CHỮ CÁI CHUẨN GIÁO TRÌNH (4 NHÓM)
+        ============================================================================ */
+        let currentScript = 'hiragana'; // 'hiragana' | 'katakana'
+        let currentLessonGroup = 'basic'; // 'basic' | 'dakuten' | 'yoon' | 'special'
+
+        function setScriptType(type) {
+            currentScript = type;
+            document.getElementById('btn-script-hiragana').className = type === 'hiragana'
+                ? 'px-4 py-2 rounded-lg text-sm font-extrabold transition bg-slate-900 text-white shadow-sm flex items-center gap-2'
+                : 'px-4 py-2 rounded-lg text-sm font-extrabold transition text-slate-600 hover:text-slate-900 flex items-center gap-2';
+            document.getElementById('btn-script-katakana').className = type === 'katakana'
+                ? 'px-4 py-2 rounded-lg text-sm font-extrabold transition bg-slate-900 text-white shadow-sm flex items-center gap-2'
+                : 'px-4 py-2 rounded-lg text-sm font-extrabold transition text-slate-600 hover:text-slate-900 flex items-center gap-2';
+            renderAlphabetSection();
+        }
+
+        function setLessonGroup(group) {
+            currentLessonGroup = group;
+            document.querySelectorAll('.group-btn').forEach(btn => {
+                btn.className = 'group-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+            document.getElementById(`btn-group-${group}`).className = 'group-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-red-600 text-white shadow-sm transition';
+            renderAlphabetSection();
+        }
+
+        function renderAlphabetSection() {
+            const noteBox = document.getElementById('lesson-note-box');
+            const container = document.getElementById('alphabet-content-area');
+            const isHira = currentScript === 'hiragana';
+            const user = getCurrentUser();
+            const writtenList = user?.progress?.written || [];
+
+            if (currentLessonGroup === 'basic') {
+                noteBox.innerHTML = isHira
+                    ? `<strong><i class="fa-solid fa-book-open text-amber-600 mr-1"></i> Bảng chữ mềm Hiragana (46 nguyên âm cơ bản):</strong> Dùng để viết từ thuần Nhật, ngữ pháp và trợ từ. <em>Mẹo học: Bấm vào từng thẻ chữ để nghe phát âm chuẩn hoặc bấm biểu tượng cây bút để luyện viết!</em>`
+                    : `<strong><i class="fa-solid fa-book-open text-amber-600 mr-1"></i> Bảng chữ cứng Katakana (46 nguyên âm cơ bản):</strong> Dùng để phiên âm từ vựng mượn nước ngoài (tiếng Anh, Pháp...), tên quốc gia, tên người nước ngoài và từ tượng thanh.`;
+
+                let html = `
+                    <div class="grid grid-cols-5 gap-2 sm:gap-3.5">
+                        <div class="text-center text-xs font-black uppercase text-slate-400 pb-1">Cột A</div>
+                        <div class="text-center text-xs font-black uppercase text-slate-400 pb-1">Cột I</div>
+                        <div class="text-center text-xs font-black uppercase text-slate-400 pb-1">Cột U</div>
+                        <div class="text-center text-xs font-black uppercase text-slate-400 pb-1">Cột E</div>
+                        <div class="text-center text-xs font-black uppercase text-slate-400 pb-1">Cột O</div>
+                `;
+
+                BASIC_ALPHABET_GRID.forEach((item, idx) => {
+                    if (item.empty) {
+                        html += `<div class="rounded-2xl bg-slate-100/50 border border-dashed border-slate-200 min-h-[110px]"></div>`;
+                        return;
+                    }
+                    const char = isHira ? item.hira : item.kata;
+                    const vocab = isHira ? item.hVocab : item.kVocab;
+                    const mean = isHira ? item.hMean : item.kMean;
+                    const key = `${char}_${isHira ? 'hira' : 'kata'}`;
+                    const isMastered = writtenList.includes(key);
+
+                    html += `
+                        <div onclick="speakJapanese('${char}', this)" 
+                            class="group relative bg-white rounded-2xl p-2.5 sm:p-3.5 border border-slate-200/90 hover:border-red-400 shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col items-center justify-between select-none">
+                            
+                            <!-- Top bar: Romaji & Nút chuyển sang Luyện viết -->
+                            <div class="w-full flex items-center justify-between text-[11px] font-bold">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 uppercase">${item.romaji}</span>
+                                <div class="flex items-center gap-1">
+                                    ${isMastered ? '<i class="fa-solid fa-circle-check text-emerald-500" title="Đã thuộc cách viết"></i>' : ''}
+                                    <button type="button" onclick="event.stopPropagation(); jumpToWrite('${char}', '${currentScript}')" 
+                                        title="Luyện viết chữ ${char}"
+                                        class="w-6 h-6 rounded-lg bg-slate-50 hover:bg-red-600 text-slate-400 hover:text-white flex items-center justify-center transition">
+                                        <i class="fa-solid fa-pen text-[10px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Mặt chữ lớn chính giữa -->
+                            <div class="jp-font text-3xl sm:text-5xl font-bold text-slate-900 group-hover:text-red-600 my-1.5 transition-colors">
+                                ${char}
+                            </div>
+
+                            <!-- Từ vựng minh họa chuẩn giáo trình -->
+                            <div onclick="event.stopPropagation(); speakJapanese('${vocab}', this.parentElement)" 
+                                class="w-full text-center pt-1.5 border-t border-slate-100 hover:bg-red-50/70 rounded-lg px-1 py-0.5 transition">
+                                <div class="jp-font text-xs sm:text-sm font-bold text-slate-800 flex items-center justify-center gap-1">
+                                    <span>${vocab}</span>
+                                    <i class="fa-solid fa-volume-low text-[10px] text-red-500"></i>
+                                </div>
+                                <div class="text-[10px] sm:text-[11px] text-slate-500 truncate" title="${mean}">${mean}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+                container.innerHTML = html;
+
+            } else if (currentLessonGroup === 'dakuten') {
+                noteBox.innerHTML = `<strong><i class="fa-solid fa-quote-right text-amber-600 mr-1"></i> Quy tắc Biến âm / Âm đục (Dakuten ゛ & Handakuten ゜):</strong><br>
+                • Thêm dấu <strong>ten-ten (゛)</strong> vào 4 hàng <strong>K → G</strong>, <strong>S → Z</strong>, <strong>T → D</strong>, <strong>H → B</strong>.<br>
+                • Thêm dấu <strong>maru (゜)</strong> chỉ áp dụng cho hàng <strong>H → P</strong>. Lưu ý: <strong>じ</strong> và <strong>ぢ</strong> đều đọc là <em>ji</em>; <strong>ず</strong> và <strong>づ</strong> đều đọc là <em>zu</em>.`;
+
+                let html = `<div class="space-y-5">`;
+                DAKUTEN_DATA.forEach(sec => {
+                    html += `
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                            <h3 class="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-5 rounded-full bg-red-600 inline-block"></span> ${sec.group}
+                            </h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    `;
+                    sec.items.forEach(item => {
+                        const char = isHira ? item.hira : item.kata;
+                        const vocabParts = item.vocab.split(' / ');
+                        const targetVocab = isHira ? vocabParts[0] : (vocabParts[1] || vocabParts[0]);
+                        html += `
+                            <div onclick="speakJapanese('${char}', this)" class="bg-slate-50/70 hover:bg-red-50/50 rounded-xl p-3 border border-slate-200 hover:border-red-300 cursor-pointer transition text-center">
+                                <div class="text-xs font-extrabold text-red-600 uppercase">${item.romaji}</div>
+                                <div class="jp-font text-3xl sm:text-4xl font-bold text-slate-900 my-1">${char}</div>
+                                <div onclick="event.stopPropagation(); speakJapanese('${targetVocab}', this.parentElement)" class="mt-2 pt-2 border-t border-slate-200/70 text-xs">
+                                    <div class="jp-font font-bold text-slate-800">${targetVocab} <i class="fa-solid fa-volume-high text-[10px] text-red-500"></i></div>
+                                    <div class="text-[11px] text-slate-500">${item.mean}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += `</div></div>`;
+                });
+                html += `</div>`;
+                container.innerHTML = html;
+
+            } else if (currentLessonGroup === 'yoon') {
+                noteBox.innerHTML = `<strong><i class="fa-solid fa-compress text-amber-600 mr-1"></i> Quy tắc Âm ghép (Yoon - 拗音):</strong><br>
+                Ghép các chữ thuộc <strong>cột I</strong> (き, し, ち, に, ひ, み, り, ぎ, じ, び, ぴ) với 3 chữ <strong>や (ya), ゆ (yu), よ (yo) viết nhỏ bằng 1/2</strong> kích thước chữ thường và đọc liền thành 1 âm tiết duy nhất! (Ví dụ: き + ゃ = きゃ <em>kya</em>).`;
+
+                let html = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">`;
+                YOON_DATA.forEach(item => {
+                    const char = isHira ? item.hira : item.kata;
+                    const vocabParts = item.vocab.split(' / ');
+                    const targetVocab = isHira ? vocabParts[0] : (vocabParts[1] || vocabParts[0]);
+                    html += `
+                        <div onclick="speakJapanese('${char}', this)" class="bg-white rounded-2xl p-3 border border-slate-200 hover:border-red-400 shadow-2xs cursor-pointer transition text-center">
+                            <div class="text-xs font-black text-red-600 uppercase">${item.romaji}</div>
+                            <div class="jp-font text-2xl sm:text-3xl font-bold text-slate-900 my-1.5">${char}</div>
+                            <div onclick="event.stopPropagation(); speakJapanese('${targetVocab}', this.parentElement)" class="pt-1.5 border-t border-slate-100">
+                                <div class="jp-font text-xs font-bold text-slate-800 truncate">${targetVocab}</div>
+                                <div class="text-[10px] text-slate-500 truncate">${item.mean}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+                container.innerHTML = html;
+
+            } else if (currentLessonGroup === 'special') {
+                noteBox.innerHTML = `<strong><i class="fa-solid fa-star text-amber-600 mr-1"></i> Tổng hợp 3 Quy tắc Phát âm & Viết đặc biệt trong Giáo trình Sơ cấp:</strong> Giúp đọc đúng trường độ âm tiết và phát âm tự nhiên như người bản xứ.`;
+
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        
+                        <!-- Quy tắc 1: Âm ngắt Sokuon -->
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                            <div>
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-extrabold mb-3">
+                                    1. Âm ngắt (Sokuon - 促音)
+                                </div>
+                                <h3 class="font-extrabold text-slate-900 text-base mb-2">Chữ <span class="jp-font text-red-600 text-xl">っ / ッ</span> viết nhỏ bằng 1/2</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                    Không đọc thành "tsu" mà tạo một <strong>nhịp ngừng (nghỉ 1 phách)</strong> trước phụ âm đứng ngay sau nó (thường là k, s, t, p), đồng thời gấp đôi phụ âm đó trong phiên âm Romaji.
+                                </p>
+                            </div>
+                            <div class="space-y-2">
+                                <div onclick="speakJapanese('きって', this)" class="p-3 rounded-xl bg-slate-50 hover:bg-red-50 border border-slate-200 cursor-pointer flex items-center justify-between transition">
+                                    <div>
+                                        <div class="jp-font font-bold text-base text-slate-900">き<span class="text-red-600">っ</span>て (ki<span class="text-red-600">tt</span>e)</div>
+                                        <div class="text-xs text-slate-500">Con tem (Ngắt 1 nhịp ở chữ t)</div>
+                                    </div>
+                                    <i class="fa-solid fa-volume-high text-red-500"></i>
+                                </div>
+                                <div onclick="speakJapanese('ざっし', this)" class="p-3 rounded-xl bg-slate-50 hover:bg-red-50 border border-slate-200 cursor-pointer flex items-center justify-between transition">
+                                    <div>
+                                        <div class="jp-font font-bold text-base text-slate-900">ざ<span class="text-red-600">っ</span>し (za<span class="text-red-600">ss</span>hi)</div>
+                                        <div class="text-xs text-slate-500">Tạp chí</div>
+                                    </div>
+                                    <i class="fa-solid fa-volume-high text-red-500"></i>
+                                </div>
+                                <div onclick="speakJapanese('コップ', this)" class="p-3 rounded-xl bg-slate-50 hover:bg-red-50 border border-slate-200 cursor-pointer flex items-center justify-between transition">
+                                    <div>
+                                        <div class="jp-font font-bold text-base text-slate-900">コ<span class="text-red-600">ッ</span>プ (ko<span class="text-red-600">pp</span>u)</div>
+                                        <div class="text-xs text-slate-500">Cái cốc (Katakana)</div>
+                                    </div>
+                                    <i class="fa-solid fa-volume-high text-red-500"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quy tắc 2: Trường âm Chouon -->
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                            <div>
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-3">
+                                    2. Trường âm (Chouon - 長音)
+                                </div>
+                                <h3 class="font-extrabold text-slate-900 text-base mb-2">Kéo dài nguyên âm gấp đôi (2 phách)</h3>
+                                <ul class="text-xs text-slate-600 space-y-1.5 mb-4 list-disc pl-4 leading-relaxed">
+                                    <li><strong>Hiragana:</strong> Cột A + <strong>あ</strong>; Cột I + <strong>い</strong>; Cột U + <strong>う</strong>; Cột E + <strong>え/い</strong>; Cột O + <strong>う/お</strong>.</li>
+                                    <li><strong>Katakana:</strong> Luôn dùng dấu gạch ngang <strong class="jp-font text-red-600 text-sm">「ー」</strong> để kéo dài mọi nguyên âm!</li>
+                                </ul>
+                            </div>
+                            <div class="space-y-2">
+                                <div onclick="speakJapanese('おかあさん', this)" class="p-3 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 cursor-pointer flex items-center justify-between transition">
+                                    <div>
+                                        <div class="jp-font font-bold text-base text-slate-900">おか<span class="text-amber-600">あ</span>さん (okaasan)</div>
+                                        <div class="text-xs text-slate-500">Mẹ (Trường âm cột A + あ)</div>
+                                    </div>
+                                    <i class="fa-solid fa-volume-high text-amber-600"></i>
+                                </div>
+                                <div onclick="speakJapanese('せんせい', this)" class="p-3 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 cursor-pointer flex items-center justify-between transition">
+                                    <div>
+                                        <div class="jp-font font-bold text-base text-slate-900">せんせ<span class="text-amber-600">い</span> (sensei)</div>
+                                        <div class="text-xs text-slate-500">Giáo viên (Trường âm cột E + い)</div>
+                                    </div>
+                                    <i class="fa-solid fa-volume-high text-amber-600"></i>
+                                </div>
+                                <div onclick="speakJapanese('コーヒー', this)" class="p-3 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 cursor-pointer flex items-center justify-between transition">
+                                    <div>
+                                        <div class="jp-font font-bold text-base text-slate-900">コ<span class="text-red-600">ー</span>ヒ<span class="text-red-600">ー</span> (koohii)</div>
+                                        <div class="text-xs text-slate-500">Cà phê (Katakana dùng dấu ー)</div>
+                                    </div>
+                                    <i class="fa-solid fa-volume-high text-amber-600"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quy tắc 3: 3 cách phát âm của ん / ン -->
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                            <div>
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-3">
+                                    3. Quy tắc phát âm chữ <span class="jp-font text-sm">ん / ン</span>
+                                </div>
+                                <h3 class="font-extrabold text-slate-900 text-base mb-2">Biến đổi theo phụ âm đứng sau</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                    Chữ <strong class="jp-font">ん/ン</strong> chiếm 1 phách độc lập và có 3 cách đọc chuẩn tùy thuộc vào âm tiết theo sau:
+                                </p>
+                            </div>
+                            <div class="space-y-2">
+                                <div onclick="speakJapanese('しんぶん', this)" class="p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 cursor-pointer flex items-center justify-between transition">
+                                    <div>
+                                        <div class="jp-font font-bold text-sm text-slate-900">1. Đọc là /m/: し<span class="text-emerald-700">ん</span>ぶん (shi<span class="text-emerald-700">m</span>bun)</div>
+                                        <div class="text-[11px] text-slate-500">Trước hàng <strong>b, p, m</strong> (Tờ báo)</div>
+                                    </div>
+                                    <i class="fa-solid fa-volume-high text-emerald-600"></i>
+                                </div>
+                                <div onclick="speakJapanese('おんな', this)" class="p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 cursor-pointer flex items-center justify-between transition">
+                                    <div>
+                                        <div class="jp-font font-bold text-sm text-slate-900">2. Đọc là /n/: お<span class="text-emerald-700">ん</span>な (o<span class="text-emerald-700">n</span>na)</div>
+                                        <div class="text-[11px] text-slate-500">Trước hàng <strong>t, d, n, r</strong> (Phụ nữ)</div>
+                                    </div>
+                                    <i class="fa-solid fa-volume-high text-emerald-600"></i>
+                                </div>
+                                <div onclick="speakJapanese('ぎんこう', this)" class="p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 cursor-pointer flex items-center justify-between transition">
+                                    <div>
+                                        <div class="jp-font font-bold text-sm text-slate-900">3. Đọc là /ng/: ぎ<span class="text-emerald-700">ん</span>こう (gi<span class="text-emerald-700">ng</span>kou)</div>
+                                        <div class="text-[11px] text-slate-500">Trước hàng <strong>k, g</strong> & cuối từ (Ngân hàng)</div>
+                                    </div>
+                                    <i class="fa-solid fa-volume-high text-emerald-600"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+            }
+        }
+
+        /* ============================================================================
+           7. TAB 2: CHẾ ĐỘ LUYỆN VIẾT CANVAS & CHẤM ĐIỂM TỰ ĐỘNG
+        ============================================================================ */
+        const VALID_CHARS = BASIC_ALPHABET_GRID.filter(c => !c.empty);
+        let writingScript = 'hiragana';
+        let currentWritingIndex = 0;
+        let showTracing = true;
+
+        // Canvas state
+        let canvas, ctx, refCanvas, refCtx;
+        let isDrawing = false;
+        let brushColor = '#0F172A';
+        let brushSize = 16;
+        let strokesHistory = []; // Mảng các nét vẽ để Undo
+        let currentStroke = [];
+
+        function initWritingSection() {
+            canvas = document.getElementById('writing-canvas');
+            ctx = canvas.getContext('2d', { willReadFrequently: true });
+            refCanvas = document.getElementById('reference-canvas');
+            refCtx = refCanvas.getContext('2d', { willReadFrequently: true });
+
+            // Gắn sự kiện chuột & cảm ứng mượt mà
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', drawMove);
+            window.addEventListener('mouseup', endDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', drawMove, { passive: false });
+            window.addEventListener('touchend', endDraw);
+
+            window.addEventListener('resize', resizeWritingCanvas);
+
+            renderWritingCharList();
+            selectWritingChar(0);
+        }
+
+        function resizeWritingCanvas() {
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const size = Math.max(260, Math.floor(rect.width));
+            canvas.width = size;
+            canvas.height = size;
+            refCanvas.width = size;
+            refCanvas.height = size;
+            redrawAllStrokes();
+        }
+
+        function setWritingScript(script) {
+            writingScript = script;
+            document.getElementById('w-script-hira').className = script === 'hiragana'
+                ? 'px-2.5 py-1 rounded-md bg-slate-900 text-white' : 'px-2.5 py-1 rounded-md text-slate-600';
+            document.getElementById('w-script-kata').className = script === 'katakana'
+                ? 'px-2.5 py-1 rounded-md bg-slate-900 text-white' : 'px-2.5 py-1 rounded-md text-slate-600';
+            renderWritingCharList();
+            selectWritingChar(currentWritingIndex);
+        }
+
+        function renderWritingCharList() {
+            const filter = document.getElementById('writing-row-filter').value;
+            const grid = document.getElementById('writing-char-grid');
+            const user = getCurrentUser();
+            const writtenList = user?.progress?.written || [];
+
+            let html = '';
+            VALID_CHARS.forEach((item, index) => {
+                if (filter !== 'all' && item.row !== filter) return;
+                const char = writingScript === 'hiragana' ? item.hira : item.kata;
+                const key = `${char}_${writingScript === 'hiragana' ? 'hira' : 'kata'}`;
+                const isDone = writtenList.includes(key);
+                const isSelected = index === currentWritingIndex;
+
+                html += `
+                    <button onclick="selectWritingChar(${index})" 
+                        class="relative p-2 rounded-xl border text-center transition flex flex-col items-center justify-center ${
+                            isSelected 
+                                ? 'bg-red-600 text-white border-red-600 shadow-sm' 
+                                : 'bg-slate-50 hover:bg-red-50 text-slate-800 border-slate-200'
+                        }">
+                        <span class="jp-font text-xl font-bold leading-tight">${char}</span>
+                        <span class="text-[10px] uppercase font-bold ${isSelected ? 'text-red-100' : 'text-slate-400'}">${item.romaji}</span>
+                        ${isDone ? `<span class="absolute top-1 right-1 w-2 h-2 rounded-full ${isSelected ? 'bg-white' : 'bg-emerald-500'}"></span>` : ''}
+                    </button>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        function selectWritingChar(index) {
+            currentWritingIndex = index;
+            const item = VALID_CHARS[index];
+            const isHira = writingScript === 'hiragana';
+            const char = isHira ? item.hira : item.kata;
+            const vocab = isHira ? item.hVocab : item.kVocab;
+            const mean = isHira ? item.hMean : item.kMean;
+
+            document.getElementById('w-current-char-badge').textContent = char;
+            document.getElementById('w-current-romaji').textContent = item.romaji;
+            document.getElementById('w-current-type').textContent = isHira ? 'Hiragana' : 'Katakana';
+            document.getElementById('w-current-vocab').innerHTML = `Từ vựng mẫu: <strong class="jp-font text-slate-900">${vocab}</strong> (${mean})`;
+            document.getElementById('tracing-char').textContent = char;
+
+            // Hướng dẫn nét viết
+            document.getElementById('w-stroke-count').textContent = isHira ? item.strokes : item.kStrokes;
+            document.getElementById('w-stroke-guide').textContent = isHira ? item.guide : item.kGuide;
+
+            // Trạng thái đã thuộc nét
+            const key = `${char}_${isHira ? 'hira' : 'kata'}`;
+            const isDone = (getCurrentUser()?.progress?.written || []).includes(key);
+            const tag = document.getElementById('w-mastered-tag');
+            if (isDone) tag.classList.remove('hidden'); else tag.classList.add('hidden');
+
+            document.getElementById('grading-result-box').classList.add('hidden');
+            clearCanvas();
+            renderWritingCharList();
+        }
+
+        function jumpToWrite(char, script) {
+            writingScript = script;
+            const idx = VALID_CHARS.findIndex(c => (script === 'hiragana' ? c.hira : c.kata) === char);
+            switchTab('writing');
+            setWritingScript(script);
+            if (idx !== -1) selectWritingChar(idx);
+        }
+
+        function prevWritingChar() {
+            const nextIdx = (currentWritingIndex - 1 + VALID_CHARS.length) % VALID_CHARS.length;
+            selectWritingChar(nextIdx);
+        }
+
+        function nextWritingChar() {
+            const nextIdx = (currentWritingIndex + 1) % VALID_CHARS.length;
+            selectWritingChar(nextIdx);
+        }
+
+        function speakCurrentWritingChar() {
+            const item = VALID_CHARS[currentWritingIndex];
+            const char = writingScript === 'hiragana' ? item.hira : item.kata;
+            speakJapanese(char);
+        }
+
+        // Logic vẽ Canvas
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function startDraw(e) {
+            if (e.cancelable) e.preventDefault();
+            isDrawing = true;
+            const pos = getPointerPos(e);
+            currentStroke = [{ x: pos.x, y: pos.y, color: brushColor, size: brushSize }];
+        }
+
+        function drawMove(e) {
+            if (!isDrawing) return;
+            if (e.cancelable) e.preventDefault();
+            const pos = getPointerPos(e);
+            currentStroke.push({ x: pos.x, y: pos.y, color: brushColor, size: brushSize });
+            redrawAllStrokes();
+            drawSingleStroke(currentStroke);
+        }
+
+        function endDraw() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            if (currentStroke.length > 0) {
+                strokesHistory.push(currentStroke);
+                currentStroke = [];
+            }
+        }
+
+        function drawSingleStroke(points) {
+            if (points.length === 0) return;
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = points[0].color;
+            ctx.lineWidth = points[0].size;
+
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            if (points.length === 1) {
+                ctx.lineTo(points[0].x + 0.1, points[0].y + 0.1);
+            } else {
+                for (let i = 1; i < points.length; i++) {
+                    ctx.lineTo(points[i].x, points[i].y);
+                }
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function redrawAllStrokes() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            strokesHistory.forEach(stroke => drawSingleStroke(stroke));
+        }
+
+        function undoStroke() {
+            if (strokesHistory.length === 0) return;
+            strokesHistory.pop();
+            redrawAllStrokes();
+            document.getElementById('grading-result-box').classList.add('hidden');
+        }
+
+        function clearCanvas() {
+            strokesHistory = [];
+            currentStroke = [];
+            if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+            document.getElementById('grading-result-box').classList.add('hidden');
+        }
+
+        function toggleTracing() {
+            showTracing = !showTracing;
+            const overlay = document.getElementById('tracing-overlay');
+            const btn = document.getElementById('btn-toggle-tracing');
+            if (showTracing) {
+                overlay.classList.remove('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-eye"></i> Mẫu mờ: BẬT`;
+                btn.className = 'flex-1 py-2 px-3 rounded-xl bg-amber-100 text-amber-800 font-bold text-xs transition flex items-center justify-center gap-1.5';
+            } else {
+                overlay.classList.add('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i> Mẫu mờ: TẮT`;
+                btn.className = 'flex-1 py-2 px-3 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5';
+            }
+        }
+
+        function setBrushColor(color) {
+            brushColor = color;
+            showToast('Đã đổi màu mực bút viết.', 'info');
+        }
+
+        function setBrushSize(size) {
+            brushSize = size;
+            showToast(size === 10 ? 'Đã chọn nét bút mảnh.' : 'Đã chọn nét bút tiêu chuẩn.', 'info');
+        }
+
+        // Thuật toán Chấm điểm nét viết dựa trên độ phủ pixel mẫu & độ lem ra ngoài
+        function gradeHandwriting() {
+            if (strokesHistory.length === 0) {
+                showToast('Bạn chưa viết nét nào lên bảng! Hãy tập viết trước khi chấm điểm.', 'warning');
+                return;
+            }
+
+            const item = VALID_CHARS[currentWritingIndex];
+            const isHira = writingScript === 'hiragana';
+            const char = isHira ? item.hira : item.kata;
+            const expectedStrokes = isHira ? item.strokes : item.kStrokes;
+
+            const size = canvas.width;
+            refCtx.clearRect(0, 0, size, size);
+            refCtx.fillStyle = '#000000';
+            refCtx.textAlign = 'center';
+            refCtx.textBaseline = 'middle';
+            const fontSize = Math.floor(size * 0.68);
+            refCtx.font = `500 ${fontSize}px "Noto Sans JP", sans-serif`;
+            refCtx.fillText(char, size / 2, size / 2 + size * 0.03);
+
+            const refData = refCtx.getImageData(0, 0, size, size).data;
+            const userData = ctx.getImageData(0, 0, size, size).data;
+
+            let refPixels = 0;
+            let matchedPixels = 0;
+            let strayPixels = 0;
+
+            // Quét theo lưới bước nhảy 2px để tối ưu tốc độ trên mọi thiết bị
+            for (let y = 0; y < size; y += 2) {
+                for (let x = 0; x < size; x += 2) {
+                    const idx = (y * size + x) * 4 + 3; // kênh Alpha
+                    const isRef = refData[idx] > 40;
+                    const isUser = userData[idx] > 40;
+
+                    if (isRef) {
+                        refPixels++;
+                        if (isUser) matchedPixels++;
+                    } else if (isUser) {
+                        strayPixels++;
+                    }
+                }
+            }
+
+            const coverage = refPixels > 0 ? (matchedPixels / refPixels) : 0;
+            const strayRatio = refPixels > 0 ? (strayPixels / refPixels) : 0;
+
+            // Tính điểm % kết hợp độ phủ nét chuẩn, phạt điểm nếu vẽ lem quá nhiều & thưởng nếu đúng số nét
+            let rawScore = (coverage * 115) - (strayRatio * 22);
+            const strokeDiff = Math.abs(strokesHistory.length - expectedStrokes);
+            if (strokeDiff === 0) rawScore += 6;
+            else rawScore -= strokeDiff * 4;
+
+            const finalScore = Math.max(15, Math.min(99, Math.round(rawScore)));
+
+            const box = document.getElementById('grading-result-box');
+            const badge = document.getElementById('grading-score-badge');
+            const feedback = document.getElementById('grading-feedback');
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'text-emerald-900', 'bg-amber-50', 'border-amber-400', 'text-amber-900', 'bg-red-50', 'border-red-400', 'text-red-900');
+
+            badge.textContent = `${finalScore}%`;
+
+            if (finalScore >= 72) {
+                box.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+                feedback.innerHTML = `<strong>Xuất sắc!</strong> Nét chữ cân đối, bám sát khung chuẩn (${strokesHistory.length}/${expectedStrokes} nét). Hệ thống đã lưu chữ <strong>${char}</strong> vào danh sách đã thuộc viết!`;
+                
+                // Lưu tiến độ đã thuộc viết
+                const key = `${char}_${isHira ? 'hira' : 'kata'}`;
+                updateCurrentUserProgress(prog => {
+                    if (!prog.written.includes(key)) prog.written.push(key);
+                });
+                document.getElementById('w-mastered-tag').classList.remove('hidden');
+                renderWritingCharList();
+                speakJapanese(char);
+            } else if (finalScore >= 45) {
+                box.classList.add('bg-amber-50', 'border-amber-400', 'text-amber-900');
+                feedback.innerHTML = `<strong>Khá tốt!</strong> Hình dáng chữ đã nhận diện được nhưng bạn cần tô đậm/trùng khít hơn với khung mẫu (${strokesHistory.length}/${expectedStrokes} nét). Hãy thử lại để đạt trên 72% nhé!`;
+            } else {
+                box.classList.add('bg-red-50', 'border-red-400', 'text-red-900');
+                feedback.innerHTML = `<strong>Chưa đạt chuẩn!</strong> Nét viết còn lệch khỏi khung chữ mẫu <strong>${char}</strong> (Chuẩn gồm ${expectedStrokes} nét). Hãy bật "Mẫu mờ" và viết chậm từng nét theo hướng dẫn bên dưới.`;
+            }
+        }
+
+        /* ============================================================================
+           8. TAB 3: CHẾ ĐỘ DÒ CHỮ CÁI & KIỂM TRA PHẢN XẠ
+        ============================================================================ */
+        let quizMode = 'read'; // 'read' | 'listen' | 'flashgrid'
+        let quizPool = [];
+        let currentQuestion = null;
+        let quizStreak = 0;
+        let quizScore = 0;
+        let questionLocked = false;
+
+        function setQuizMode(mode) {
+            quizMode = mode;
+            ['read', 'listen', 'flashgrid'].forEach(m => {
+                document.getElementById(`qmode-${m}`).className = m === mode
+                    ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-red-600 text-white shadow-sm transition'
+                    : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+
+            if (mode === 'flashgrid') {
+                document.getElementById('quiz-multiple-choice-area').classList.add('hidden');
+                document.getElementById('quiz-flashgrid-area').classList.remove('hidden');
+                renderFlashGrid();
+            } else {
+                document.getElementById('quiz-multiple-choice-area').classList.remove('hidden');
+                document.getElementById('quiz-flashgrid-area').classList.add('hidden');
+                nextQuizQuestion();
+            }
+        }
+
+        function buildQuizPool() {
+            const script = document.getElementById('quiz-script-select').value;
+            const range = document.getElementById('quiz-range-select').value;
+            let pool = [];
+
+            const addFromBasic = (items) => {
+                items.forEach(c => {
+                    if (script === 'hiragana' || script === 'mixed') {
+                        pool.push({ char: c.hira, romaji: c.romaji, vocab: c.hVocab, mean: c.hMean, type: 'Hiragana' });
+                    }
+                    if (script === 'katakana' || script === 'mixed') {
+                        pool.push({ char: c.kata, romaji: c.romaji, vocab: c.kVocab, mean: c.kMean, type: 'Katakana' });
+                    }
+                });
+            };
+
+            if (range === 'all_basic') {
+                addFromBasic(VALID_CHARS);
+            } else if (range === 'a_sa') {
+                addFromBasic(VALID_CHARS.filter(c => ['a', 'ka', 'sa'].includes(c.row)));
+            } else if (range === 'ta_ha') {
+                addFromBasic(VALID_CHARS.filter(c => ['ta', 'na', 'ha'].includes(c.row)));
+            } else if (range === 'ma_wa') {
+                addFromBasic(VALID_CHARS.filter(c => ['ma', 'ya', 'ra', 'wa'].includes(c.row)));
+            } else if (range === 'dakuten') {
+                DAKUTEN_DATA.forEach(g => g.items.forEach(c => {
+                    if (script === 'hiragana' || script === 'mixed') pool.push({ char: c.hira, romaji: c.romaji, vocab: c.vocab.split(' / ')[0], mean: c.mean, type: 'Biến âm Hiragana' });
+                    if (script === 'katakana' || script === 'mixed') pool.push({ char: c.kata, romaji: c.romaji, vocab: c.vocab.split(' / ')[1] || c.vocab, mean: c.mean, type: 'Biến âm Katakana' });
+                }));
+            } else if (range === 'yoon') {
+                YOON_DATA.forEach(c => {
+                    if (script === 'hiragana' || script === 'mixed') pool.push({ char: c.hira, romaji: c.romaji, vocab: c.vocab.split(' / ')[0], mean: c.mean, type: 'Âm ghép Hiragana' });
+                    if (script === 'katakana' || script === 'mixed') pool.push({ char: c.kata, romaji: c.romaji, vocab: c.vocab.split(' / ')[1] || c.vocab, mean: c.mean, type: 'Âm ghép Katakana' });
+                });
+            } else if (range === 'mistakes') {
+                const mistakes = getCurrentUser()?.progress?.mistakes || [];
+                if (mistakes.length >= 4) {
+                    pool = mistakes;
+                } else {
+                    showToast('Bạn chưa có đủ 4 chữ hay sai, hệ thống tạm chuyển sang Toàn bộ 46 chữ cơ bản.', 'info');
+                    addFromBasic(VALID_CHARS);
+                }
+            }
+
+            return pool;
+        }
+
+        function initQuiz() {
+            quizPool = buildQuizPool();
+            quizStreak = 0;
+            quizScore = 0;
+            document.getElementById('quiz-streak').textContent = '0';
+            document.getElementById('quiz-score').textContent = '0';
+            if (quizMode === 'flashgrid') {
+                renderFlashGrid();
+            } else {
+                nextQuizQuestion();
+            }
+        }
+
+        function nextQuizQuestion() {
+            if (quizPool.length < 4) quizPool = buildQuizPool();
+            questionLocked = false;
+            document.getElementById('quiz-feedback-banner').classList.add('hidden');
+
+            // Chọn ngẫu nhiên 1 câu hỏi
+            const correctIdx = Math.floor(Math.random() * quizPool.length);
+            currentQuestion = quizPool[correctIdx];
+
+            // Chọn 3 đáp án nhiễu khác romaji & khác mặt chữ
+            const distractors = [];
+            const shuffled = [...quizPool].sort(() => Math.random() - 0.5);
+            for (const item of shuffled) {
+                if (item.romaji !== currentQuestion.romaji && item.char !== currentQuestion.char) {
+                    if (!distractors.some(d => d.romaji === item.romaji)) {
+                        distractors.push(item);
+                    }
+                }
+                if (distractors.length === 3) break;
+            }
+
+            const options = [currentQuestion, ...distractors].sort(() => Math.random() - 0.5);
+            const promptContainer = document.getElementById('quiz-prompt-container');
+            const optionsGrid = document.getElementById('quiz-options-grid');
+
+            if (quizMode === 'read') {
+                promptContainer.innerHTML = `
+                    <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold mb-3">${currentQuestion.type}</span>
+                    <div onclick="speakJapanese('${currentQuestion.char}')" title="Bấm để nghe gợi ý phát âm"
+                        class="jp-font text-7xl sm:text-8xl font-black text-slate-900 hover:text-red-600 cursor-pointer transition select-none my-2">
+                        ${currentQuestion.char}
+                    </div>
+                    <p class="text-xs text-slate-400">Chọn cách đọc Romaji chính xác cho chữ cái trên</p>
+                `;
+
+                optionsGrid.innerHTML = options.map((opt, i) => `
+                    <button onclick="submitQuizAnswer('${opt.romaji}', this)" 
+                        class="quiz-opt-btn py-4 px-5 rounded-2xl border-2 border-slate-200 hover:border-slate-900 bg-slate-50 hover:bg-white text-xl font-black uppercase text-slate-800 transition shadow-2xs">
+                        ${opt.romaji}
+                    </button>
+                `).join('');
+
+            } else if (quizMode === 'listen') {
+                promptContainer.innerHTML = `
+                    <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold mb-4">Luyện phản xạ nghe — ${currentQuestion.type}</span>
+                    <div class="flex justify-center my-2">
+                        <button onclick="speakJapanese('${currentQuestion.char}', this)" 
+                            class="w-24 h-24 rounded-full bg-red-600 hover:bg-red-700 text-white text-3xl shadow-xl shadow-red-600/30 flex items-center justify-center transition transform hover:scale-105">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-3">Bấm nút loa để nghe lại và chọn đúng mặt chữ tiếng Nhật</p>
+                `;
+                // Tự động phát âm ngay khi ra câu hỏi nghe
+                setTimeout(() => speakJapanese(currentQuestion.char), 200);
+
+                optionsGrid.innerHTML = options.map((opt, i) => `
+                    <button onclick="submitQuizAnswer('${opt.romaji}', this)" 
+                        class="quiz-opt-btn py-4 px-5 rounded-2xl border-2 border-slate-200 hover:border-slate-900 bg-slate-50 hover:bg-white jp-font text-3xl sm:text-4xl font-bold text-slate-900 transition shadow-2xs">
+                        ${opt.char}
+                    </button>
+                `).join('');
+            }
+        }
+
+        function submitQuizAnswer(selectedRomaji, btnEl) {
+            if (questionLocked) return;
+            questionLocked = true;
+
+            const isCorrect = selectedRomaji === currentQuestion.romaji;
+            const banner = document.getElementById('quiz-feedback-banner');
+            banner.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-red-100', 'text-red-900');
+
+            // Đánh dấu đáp án đúng/sai trên các nút
+            document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                const text = btn.textContent.trim().toLowerCase();
+                if (text === currentQuestion.romaji.toLowerCase() || text === currentQuestion.char) {
+                    btn.classList.remove('border-slate-200', 'bg-slate-50');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                }
+            });
+
+            if (isCorrect) {
+                quizStreak++;
+                quizScore += 10 + (quizStreak >= 3 ? 5 : 0);
+                document.getElementById('quiz-streak').textContent = quizStreak;
+                document.getElementById('quiz-score').textContent = quizScore;
+
+                banner.classList.add('bg-emerald-100', 'text-emerald-900');
+                banner.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Chính xác! <strong class="jp-font">${currentQuestion.char}</strong> (${currentQuestion.romaji}) — Từ vựng: <strong class="jp-font">${currentQuestion.vocab}</strong> (${currentQuestion.mean})`;
+                speakJapanese(currentQuestion.char);
+
+                updateCurrentUserProgress(prog => {
+                    if (quizScore > (prog.bestScore || 0)) prog.bestScore = quizScore;
+                });
+
+                setTimeout(() => nextQuizQuestion(), 1250);
+            } else {
+                quizStreak = 0;
+                document.getElementById('quiz-streak').textContent = '0';
+                btnEl.classList.remove('border-slate-200', 'bg-slate-50');
+                btnEl.classList.add('border-red-500', 'bg-red-50', 'text-red-800');
+
+                banner.classList.add('bg-red-100', 'text-red-900');
+                banner.innerHTML = `
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+                        <span><i class="fa-solid fa-circle-xmark mr-1"></i> Chưa đúng! Đáp án đúng là <strong class="jp-font text-base">${currentQuestion.char} (${currentQuestion.romaji})</strong> — ${currentQuestion.vocab} (${currentQuestion.mean})</span>
+                        <button onclick="nextQuizQuestion()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white font-bold text-xs shrink-0">Câu tiếp theo →</button>
+                    </div>
+                `;
+                speakJapanese(currentQuestion.char);
+
+                // Lưu vào danh sách chữ hay sai
+                updateCurrentUserProgress(prog => {
+                    if (!prog.mistakes) prog.mistakes = [];
+                    if (!prog.mistakes.some(m => m.char === currentQuestion.char)) {
+                        prog.mistakes.push(currentQuestion);
+                    }
+                });
+            }
+        }
+
+        // Chế độ 3: Bảng dò nhanh (Lật thẻ toàn bảng)
+        function renderFlashGrid() {
+            const script = document.getElementById('quiz-script-select').value;
+            const isKata = script === 'katakana';
+            const container = document.getElementById('flashgrid-container');
+
+            let html = '';
+            BASIC_ALPHABET_GRID.forEach((item, idx) => {
+                if (item.empty) {
+                    html += `<div class="rounded-xl bg-slate-50 border border-dashed border-slate-200 min-h-[82px]"></div>`;
+                    return;
+                }
+                const char = isKata ? item.kata : item.hira;
+                html += `
+                    <div onclick="revealFlashCell(this, '${char}')" data-revealed="false"
+                        class="flash-cell bg-slate-50 hover:bg-amber-50 rounded-xl p-3 border-2 border-slate-200 cursor-pointer text-center transition select-none flex flex-col items-center justify-center min-h-[88px]">
+                        <div class="jp-font text-3xl sm:text-4xl font-bold text-slate-900">${char}</div>
+                        <div class="flash-answer mt-1 text-xs font-black uppercase px-2 py-0.5 rounded bg-slate-200 text-slate-400">
+                            ? ? ?
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function revealFlashCell(el, char) {
+            const isRevealed = el.getAttribute('data-revealed') === 'true';
+            const ansEl = el.querySelector('.flash-answer');
+            const item = VALID_CHARS.find(c => c.hira === char || c.kata === char);
+
+            if (!isRevealed) {
+                el.setAttribute('data-revealed', 'true');
+                el.classList.remove('bg-slate-50', 'border-slate-200');
+                el.classList.add('bg-emerald-50', 'border-emerald-400');
+                ansEl.textContent = item ? item.romaji : '';
+                ansEl.className = 'flash-answer mt-1 text-xs font-black uppercase px-2.5 py-0.5 rounded bg-emerald-600 text-white';
+            }
+            speakJapanese(char, el);
+        }
+
+        function toggleAllFlashCards(reveal) {
+            document.querySelectorAll('.flash-cell').forEach(el => {
+                const char = el.querySelector('.jp-font').textContent.trim();
+                const ansEl = el.querySelector('.flash-answer');
+                const item = VALID_CHARS.find(c => c.hira === char || c.kata === char);
+                if (reveal) {
+                    el.setAttribute('data-revealed', 'true');
+                    el.classList.remove('bg-slate-50', 'border-slate-200');
+                    el.classList.add('bg-emerald-50', 'border-emerald-400');
+                    ansEl.textContent = item ? item.romaji : '';
+                    ansEl.className = 'flash-answer mt-1 text-xs font-black uppercase px-2.5 py-0.5 rounded bg-emerald-600 text-white';
+                } else {
+                    el.setAttribute('data-revealed', 'false');
+                    el.classList.add('bg-slate-50', 'border-slate-200');
+                    el.classList.remove('bg-emerald-50', 'border-emerald-400');
+                    ansEl.textContent = '? ? ?';
+                    ansEl.className = 'flash-answer mt-1 text-xs font-black uppercase px-2 py-0.5 rounded bg-slate-200 text-slate-400';
+                }
+            });
+        }
+
+        /* ============================================================================
+           9. TAB 4: QUẢN LÝ TÀI KHOẢN (ADMIN DASHBOARD)
+        ============================================================================ */
+        let targetResetUsername = null;
+
+        document.getElementById('admin-add-user-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const current = getCurrentUser();
+            if (!current || current.role !== 'admin') return;
+
+            const fullName = document.getElementById('new-user-fullname').value.trim();
+            const username = document.getElementById('new-user-username').value.trim().toLowerCase();
+            const password = document.getElementById('new-user-password').value.trim();
+            const role = document.getElementById('new-user-role').value;
+
+            if (username.length < 3 || password.length < 4) {
+                showToast('Tên đăng nhập tối thiểu 3 ký tự và mật khẩu tối thiểu 4 ký tự.', 'warning');
+                return;
+            }
+
+            const users = getUsers();
+            if (users.some(u => u.username === username)) {
+                showToast(`Tên đăng nhập "${username}" đã tồn tại! Vui lòng chọn tên khác.`, 'error');
+                return;
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            users.push({
+                username,
+                password,
+                fullName,
+                role,
+                createdAt: today,
+                progress: { written: [], bestScore: 0, mistakes: [] }
+            });
+            saveUsers(users);
+
+            this.reset();
+            renderAdminUsersTable();
+            showToast(`Đã tạo thành công tài khoản "${username}" cho ${fullName}!`, 'success');
+        });
+
+        function renderAdminUsersTable() {
+            const users = getUsers();
+            const current = getCurrentUser();
+            document.getElementById('admin-total-users').textContent = `${users.length} tài khoản`;
+
+            const tbody = document.getElementById('admin-users-tbody');
+            tbody.innerHTML = users.map(u => {
+                const isRootAdmin = u.username === 'admin';
+                const isSelf = current && current.username === u.username;
+                const writtenCount = u.progress?.written?.length || 0;
+                const bestScore = u.progress?.bestScore || 0;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-3">
+                            <div class="font-bold text-slate-900">${u.fullName}</div>
+                            <div class="text-xs font-mono text-slate-500">@${u.username} • MK: <span class="text-slate-700 font-semibold">${u.password}</span></div>
+                        </td>
+                        <td class="py-3 px-3">
+                            ${u.role === 'admin' 
+                                ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-700">Admin / Giáo viên</span>'
+                                : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Học viên</span>'}
+                        </td>
+                        <td class="py-3 px-3 text-xs">
+                            <div>Viết thuộc: <strong>${writtenCount}</strong>/92 chữ</div>
+                            <div class="text-slate-500">Điểm dò cao nhất: <strong>${bestScore}</strong></div>
+                        </td>
+                        <td class="py-3 px-3 text-xs text-slate-500">${u.createdAt || '2026-01-01'}</td>
+                        <td class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+                            <button onclick="openResetPwModal('${u.username}')" title="Đặt lại mật khẩu" 
+                                class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 text-xs font-bold transition">
+                                <i class="fa-solid fa-key"></i> Đổi MK
+                            </button>
+                            ${(!isRootAdmin && !isSelf) ? `
+                                <button onclick="deleteUserAccount('${u.username}')" title="Xóa tài khoản" 
+                                    class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-xs font-bold transition">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            ` : `<span class="text-[11px] text-slate-400 italic px-2">Mặc định</span>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openResetPwModal(username) {
+            targetResetUsername = username;
+            document.getElementById('reset-pw-subtitle').textContent = `Đang đặt lại mật khẩu cho tài khoản: @${username}`;
+            document.getElementById('reset-pw-input').value = '';
+            const modal = document.getElementById('reset-pw-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetPwModal() {
+            const modal = document.getElementById('reset-pw-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            targetResetUsername = null;
+        }
+
+        function confirmResetPassword() {
+            const newPw = document.getElementById('reset-pw-input').value.trim();
+            if (newPw.length < 4) {
+                showToast('Mật khẩu mới phải có ít nhất 4 ký tự.', 'warning');
+                return;
+            }
+            const users = getUsers();
+            const idx = users.findIndex(u => u.username === targetResetUsername);
+            if (idx !== -1) {
+                users[idx].password = newPw;
+                saveUsers(users);
+                renderAdminUsersTable();
+                showToast(`Đã cập nhật mật khẩu mới cho @${targetResetUsername}!`, 'success');
+            }
+            closeResetPwModal();
+        }
+
+        function deleteUserAccount(username) {
+            showConfirmModal(
+                'Xóa tài khoản học viên?',
+                `Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản "@${username}"? Người dùng này sẽ không thể đăng nhập được nữa.`,
+                () => {
+                    const users = getUsers().filter(u => u.username !== username);
+                    saveUsers(users);
+                    renderAdminUsersTable();
+                    showToast(`Đã xóa tài khoản @${username}.`, 'success');
+                }
+            );
+        }
+
+        /* ============================================================================
+           10. KHỞI TẠO ỨNG DỤNG KHI TẢI TRANG
+        ============================================================================ */
+        window.addEventListener('DOMContentLoaded', () => {
+            getUsers(); // Đảm bảo khởi tạo tài khoản mặc định trong localStorage
+            const activeUser = getCurrentUser();
+            if (activeUser) {
+                initAppForUser(activeUser);
+            }
+        });
+    </script>
+</body>
+</html>
